@@ -12,7 +12,7 @@ Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Fokusnya adalah men
 |-------|----------|--------|
 | 1 | Inisiasi proyek, dataset, dan EDA | ✅ Selesai |
 | 2 | Modul `preprocess.py` (S1 sampai S4) | ✅ Selesai |
-| 3 | 30 film target dan 30 kueri uji | ⏳ Belum |
+| 3 | 30 film target dan 30 kueri uji | ✅ Selesai |
 | 4 | TF-IDF, cosine similarity, dan ranking | ⏳ Belum |
 | 5 | Eksperimen S1 sampai S4 | ⏳ Belum |
 | 6 | Analisis kegagalan dan ekspor model | ⏳ Belum |
@@ -23,8 +23,10 @@ Rincian per tahap ada di [weekly_log.md](weekly_log.md).
 
 ## Tujuan Eksperimen
 
+CineMatch menjawab masalah *tip-of-the-tongue* pada pencarian film: pengguna mengingat alur cerita secara samar dengan kata-katanya sendiri tetapi lupa judul, sehingga pencarian berbasis judul atau nama aktor gagal. Sistem ini mencocokkan deskripsi bebas tersebut dengan sinopsis film, dan penelitian ini menguji tahap *preprocessing* mana yang paling menjaga keberhasilan pencarian ketika kueri ditulis secara fokus maupun santai/berisik.
+
 1. Membandingkan empat skenario *text preprocessing* (S1: teks mentah sampai S4: stemming penuh) terhadap keberhasilan pencarian.
-2. Mengevaluasi sistem dengan **Hit Rate@5** dan **Mean Reciprocal Rank (MRR)** pada 30 kueri uji.
+2. Mengevaluasi sistem dengan **Hit Rate@5** dan **Mean Reciprocal Rank (MRR)** pada 30 kueri uji (15 kueri fokus dan 15 kueri berisik).
 3. Menganalisis batasan model leksikal, khususnya frekuensi kegagalan akibat *vocabulary mismatch*.
 
 ## Dataset
@@ -41,7 +43,7 @@ Tanda ✅ berarti sudah ada, ⏳ berarti direncanakan pada tahap berikutnya.
 stki-film-retrieval-research/
 ├── dataset/
 │   ├── movies_clean.csv          ✅ 500 sinopsis film (subset TMDB)
-│   └── queries.csv               ⏳ 30 kueri uji dan film targetnya (Tahap 3)
+│   └── queries.csv               ✅ 30 kueri uji dan film targetnya
 ├── notebooks/
 │   ├── 01_eda.ipynb              ✅ Exploratory Data Analysis
 │   ├── 02_preprocessing.ipynb    ✅ Uji tahapan preprocessing

@@ -6,9 +6,9 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 
 | Tahap | Kegiatan | Tanggal | Status |
 |-------|----------|---------|--------|
-| 1 | Inisiasi proyek, dataset, dan EDA | 26 Okt 2026 | Selesai ✅ |
-| 2 | Modul `preprocess.py` (S1 sampai S4) | - | Belum |
-| 3 | Pemilihan 30 film target dan penulisan 30 kueri uji | - | Belum |
+| 1 | Inisiasi proyek, dataset, dan EDA | 15 Okt 2026 | Selesai ✅ |
+| 2 | Modul `preprocess.py` (S1 sampai S4) | 22 Okt 2026 | Selesai ✅ |
+| 3 | Pemilihan 30 film target dan penulisan 30 kueri uji | 19 Nov 2026 | Selesai ✅ |
 | 4 | TF-IDF, cosine similarity, dan fungsi ranking | - | Belum |
 | 5 | Eksperimen S1 sampai S4 (Hit Rate@5 dan MRR) | - | Belum |
 | 6 | Analisis kegagalan dan ekspor model | - | Belum |
@@ -19,8 +19,8 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 
 ## Tahap 1: Inisiasi Proyek & Eksplorasi Data (EDA)
 
-**Tanggal:** 26 Oktober 2026
-**Target:** Menyiapkan dataset bersih, membuat struktur repositori, melakukan EDA, dan mencatat pustaka landasan.
+**Tanggal:** 15 Oktober 2026  
+**Target:** Menyiapkan dataset bersih, membuat struktur repositori, melakukan EDA, dan mencatat pustaka landasan.  
 **Status:** Selesai ✅
 
 ### Rincian Pekerjaan
@@ -49,11 +49,35 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 - Subset 500 baris pertama bukan sampel acak, sehingga hasil eksperimen tidak digeneralisasi ke seluruh dataset TMDB.
 - Sinopsis yang pendek membatasi informasi yang bisa dicocokkan dan dicatat sebagai salah satu kategori penyebab kegagalan pada analisis di Tahap 6.
 
+---
+
 ## Tahap 2: Pengembangan Modul Preprocessing Teks
-**Target:** Membangun dan menguji *pipeline text preprocessing* untuk eksperimen komparatif.
+
+**Tanggal:** 22 Oktober 2026  
+**Target:** Membangun dan menguji *pipeline text preprocessing* untuk eksperimen komparatif.  
 **Status:** Selesai ✅
 
-**Rincian Pekerjaan:**
+### Rincian Pekerjaan
+
 1. **Modul Modular:** Membuat `src/preprocess.py` yang berisi fungsi `preprocess_text`. Fungsi ini merangkum empat skenario perlakuan teks (S1: teks mentah, S2: *case folding* + pembersihan, S3: S2 + *stopword removal*, S4: S3 + *stemming*).
 2. **Penanganan Kasus Khusus:** Menambahkan *regex* khusus di dalam fungsi untuk menangani karakter *apostrophe* (agar kata bernada kepemilikan tidak terpecah) dan logika pembuangan token berjumlah tunggal (satu karakter).
 3. **Pengujian Fungsional:** Menguji modul menggunakan Jupyter Notebook (`notebooks/02_preprocessing.ipynb`) dan berhasil memverifikasi *output* yang sesuai untuk setiap skenario, baik pada sampel kalimat manual maupun pada sampel korpus sinopsis film Avatar.
+
+---
+
+## Tahap 3: Pemilihan Target & Penulisan 30 Kueri Uji
+
+**Tanggal:** 19 November 2026  
+**Target:** Menyusun dan mengunci 30 kueri uji bahasa Inggris untuk mengevaluasi sistem pada skenario pencarian *tip-of-the-tongue*.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Pemilihan sampel target:** Memilih 30 film secara acak dari `dataset/movies_clean.csv` menggunakan `random_state=42` dan membagi tipe kueri secara seimbang menjadi **15 kueri fokus** dan **15 kueri berisik** (`dataset/queries.csv`).
+2. **Penulisan kueri uji:** Menulis deskripsi alur cerita dalam bahasa Inggris tanpa mencantumkan judul film maupun nama tokoh, serta menyertakan detail pembeda yang spesifik untuk film waralaba (*Iron Man*, *Spider-Man 2*, *Ocean's Eleven*, *Sherlock Holmes*, *X-Men: First Class*, *Jurassic Park III*).
+3. **Sumber penyusunan kueri:** Deskripsi alur disusun berdasarkan ringkasan umum film di luar kolom `overview` dengan bantuan AI untuk draf awal dan parafrase, kemudian diperiksa manual (judul, nama tokoh, dan detail pembeda waralaba).
+4. **Verifikasi aturan & penguncian:** Menjalankan skrip pengecek otomatis untuk memastikan tidak ada kueri yang menyalin tiga kata berurutan dari kolom `overview` maupun memuat judul film. Seluruh 30 kueri berstatus `ok` dan dikunci sebelum menjalankan sistem pencarian di Tahap 4 agar evaluasi tetap objektif.
+
+### Catatan
+
+- Panjang kueri fokus berada di kisaran 36–47 kata (rata-rata ~42 kata, 2 kalimat), sedangkan kueri berisik di kisaran 77–89 kata (rata-rata ~83 kata, 4 kalimat). Perbedaan panjang ini dicatat pada batasan penelitian karena efek *noise* dan panjang kueri tidak dapat dipisahkan secara terpisah.
