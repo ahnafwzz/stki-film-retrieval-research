@@ -9,7 +9,7 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 | 1 | Inisiasi proyek, dataset, dan EDA | 15 Okt 2026 | Selesai ✅ |
 | 2 | Modul `preprocess.py` (S1 sampai S4) | 22 Okt 2026 | Selesai ✅ |
 | 3 | Pemilihan 30 film target dan penulisan 30 kueri uji | 19 Nov 2026 | Selesai ✅ |
-| 4 | TF-IDF, cosine similarity, dan fungsi ranking | - | Belum |
+| 4 | TF-IDF, cosine similarity, dan fungsi ranking | 26 Nov 2026 | Selesai ✅ |
 | 5 | Eksperimen S1 sampai S4 (Hit Rate@5 dan MRR) | - | Belum |
 | 6 | Analisis kegagalan dan ekspor model | - | Belum |
 | 7 | Aplikasi Streamlit (repo produk) | - | Belum |
@@ -81,3 +81,26 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 ### Catatan
 
 - Panjang kueri fokus berada di kisaran 36–47 kata (rata-rata ~42 kata, 2 kalimat), sedangkan kueri berisik di kisaran 77–89 kata (rata-rata ~83 kata, 4 kalimat). Perbedaan panjang ini dicatat pada batasan penelitian karena efek *noise* dan panjang kueri tidak dapat dipisahkan secara terpisah.
+
+---
+
+## Tahap 4: TF-IDF, Cosine Similarity, dan Fungsi Ranking
+
+**Tanggal:** 26 November 2026  
+**Target:** Membangun mesin pencarian berbasis VSM (TF-IDF + Cosine Similarity), fungsi ranking deterministik, dan pengujian kewarasan sistem.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Modul pencarian (`src/search.py`):** Membangun kelas `CineMatchEngine` (default `S4`) dengan `TfidfVectorizer(min_df=1, norm="l2", lowercase=False, token_pattern=r"(?u)\b\w+\b")` dan `cosine_similarity`.
+2. **Penanganan *edge case* & *explainability*:**
+   - `search()` hanya mengembalikan film dengan skor `> 0` dan urutan seri deterministik (`np.lexsort`).
+   - `get_target_rank()` menghitung peringkat sebagai jumlah dokumen dengan skor `>=` skor target agar hasil tidak bergantung pada posisi baris dataset, serta melempar `ValueError` jika judul target tidak ditemukan.
+   - Pemetaan balik kata hasil *stemming* (S4) menggunakan pembersihan S2 dan `stemmer` yang sama dengan `preprocess.py`.
+3. **Pengujian fungsional (`notebooks/03_tfidf_cosine.ipynb`):** Memeriksa ukuran dan kepadatan matriks TF-IDF (S1–S4), waktu respons rata-rata, serta uji kewarasan sistem pada kueri contoh tanpa menyentuh `dataset/queries.csv`.
+
+### Temuan Penting
+
+- Ukuran matriks TF-IDF (500 dokumen): **S1 = 6.603**, **S2 = 6.101**, **S3 = 5.988**, dan **S4 = 4.616** fitur unik, dengan kepadatan (*density*) di bawah 1%.
+- Waktu pencarian rata-rata sekitar **10 ms per kueri** (termasuk ekstraksi *matched terms*), jauh di bawah batas 2 detik.
+- Uji kewarasan lulus sepenuhnya: **500 dari 500** film menemukan dirinya sendiri di peringkat #1 pada seluruh skenario, kueri tanpa kata dikenal mengembalikan hasil kosong (target berperingkat 500), dan hasil `search()` konsisten dengan `get_target_rank()`.
