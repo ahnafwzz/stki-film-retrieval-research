@@ -1,8 +1,8 @@
-# CineMatch: Film Synopsis Retrieval System (Research Repository)
+# CineMatch: RAG untuk Identifikasi Film dari Deskripsi Alur Cerita (Research Repository)
 
-Repositori ini berisi tahapan riset komputasi dan eksperimen untuk **CineMatch**, sebuah purwarupa sistem temu balik informasi (*Information Retrieval*) yang menemukan judul film berdasarkan deskripsi alur cerita atau potongan ingatan adegan dalam bahasa alami.
+Repositori ini berisi tahapan riset komputasi dan eksperimen untuk **CineMatch**, sebuah purwarupa sistem **Retrieval-Augmented Generation (RAG)** yang mengidentifikasi judul film berdasarkan deskripsi alur cerita atau potongan ingatan adegan dalam bahasa alami (*tip-of-the-tongue*).
 
-Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Fokusnya adalah menguji penelusuran leksikal berbasis **Vector Space Model (VSM)** dengan pembobotan **TF-IDF** dan **Cosine Similarity**, serta menganalisis keterbatasannya.
+Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieval** memakai penelusuran leksikal berbasis **Vector Space Model (VSM)** dengan pembobotan **TF-IDF** dan **Cosine Similarity** pada sinopsis film. Komponen **Augmentation dan Generation** menyusun jawaban ekstraktif yang terikat pada katalog (kalimat bukti dari sinopsis beserta sumbernya) dan menolak menjawab bila skor kecocokan terlalu rendah. Pembangkitan jawaban dengan LLM bersifat opsional, mengikuti materi praktikum RAG.
 
 > Repositori ini khusus untuk eksperimen dan dokumentasi riset. Kode aplikasi web (Streamlit) berada pada repositori terpisah, `cinematch-streamlit-app`.
 
@@ -14,10 +14,10 @@ Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Fokusnya adalah men
 | 2 | Modul `preprocess.py` (S1 sampai S4) | ✅ Selesai |
 | 3 | 30 film target dan 30 kueri uji | ✅ Selesai |
 | 4 | TF-IDF, cosine similarity, dan ranking | ✅ Selesai |
-| 5 | Eksperimen S1 sampai S4 | ⏳ Belum |
-| 6 | Analisis kegagalan dan ekspor model | ⏳ Belum |
-| 7 | Aplikasi Streamlit (repo produk) | ⏳ Belum |
-| 8 | Laporan akhir dan demo | ⏳ Belum |
+| 5 | Evaluasi Retrieval S1 sampai S4 (Hit@1/3/5/10 dan MRR) | ✅ Selesai |
+| 6 | Augmentation dan jawaban ekstraktif (`src/rag.py`, aturan penolakan) | ⏳ Belum |
+| 7 | Evaluasi RAG (kueri luar katalog, penolakan) dan analisis kegagalan | ⏳ Belum |
+| 8 | Aplikasi Streamlit (repo produk), ekspor model, dan laporan akhir | ⏳ Belum |
 
 Rincian per tahap ada di [weekly_log.md](weekly_log.md).
 
@@ -28,6 +28,30 @@ CineMatch menjawab masalah *tip-of-the-tongue* pada pencarian film: pengguna men
 1. Membandingkan empat skenario *text preprocessing* (S1: teks mentah dengan tokenisasi dasar `\b\w+\b` dan huruf besar/kecil dibedakan, sampai S4: stemming penuh) terhadap keberhasilan pencarian.
 2. Mengevaluasi sistem dengan **Hit Rate@5** dan **Mean Reciprocal Rank (MRR)** pada 30 kueri uji (15 kueri fokus dan 15 kueri berisik).
 3. Menganalisis batasan model leksikal, khususnya frekuensi kegagalan akibat *vocabulary mismatch*.
+4. Menguji alur RAG (jawaban ekstraktif beserta sumber dan aturan penolakan) pada kueri di dalam maupun di luar katalog.
+
+## Hasil Ringkas (Tahap 5: Evaluasi Retrieval)
+
+30 kueri uji (15 fokus, 15 berisik) pada 500 film:
+
+| Skenario | Hit Rate@5 | Hit Rate@1 | MRR |
+|----------|------------|------------|-----|
+| S1 (teks mentah) | 0,6000 | 0,4667 | 0,5266 |
+| S2 (+ pembersihan) | 0,7000 | 0,5667 | 0,6296 |
+| S3 (+ stopword removal) | 0,7667 | 0,6333 | 0,7017 |
+| S4 (+ stemming) | 0,7667 | 0,6000 | 0,6733 |
+
+- Perbandingan utama S1 vs S4 signifikan (Wilcoxon p = 0,0038; p Holm = 0,0152). S3 vs S4 tidak berbeda signifikan, jadi stemming tidak memberi tambahan yang berarti.
+- Pada S3, Hit@5 dan Hit@10 sama (0,7667), sehingga k = 5 dipakai sebagai jumlah sinopsis konteks pada tahap augmentasi.
+- Kriteria keberhasilan proposal terpenuhi: Hit Rate@5 S4 = 0,7667 (target minimal 0,70).
+- Rincian ada di [weekly_log.md](weekly_log.md) dan `notebooks/04_evaluasi.ipynb`.
+
+## Keterbatasan
+
+- Subset 500 baris pertama bukan sampel acak, dan hanya ada 30 kueri uji, sehingga hasil tidak digeneralisasi ke seluruh dataset TMDB.
+- Draf kueri uji dibantu AI, sehingga bisa lebih dekat ke gaya sinopsis daripada ingatan manusia.
+- Perbandingan kueri fokus vs berisik hanya deskriptif: panjang kueri ikut berbeda, sehingga efek *noise* dan panjang tidak dapat dipisahkan.
+- Skenario terbaik dipilih dari kueri yang sama dengan evaluasi, sehingga angkanya cenderung sedikit optimistis.
 
 ## Dataset
 
@@ -43,22 +67,29 @@ Tanda ✅ berarti sudah ada, ⏳ berarti direncanakan pada tahap berikutnya.
 stki-film-retrieval-research/
 ├── dataset/
 │   ├── movies_clean.csv          ✅ 500 sinopsis film (subset TMDB)
-│   └── queries.csv               ✅ 30 kueri uji dan film targetnya
+│   ├── queries.csv               ✅ 30 kueri uji dan film targetnya
+│   ├── queries_latihan.csv       ⏳ Kueri latihan untuk menentukan ambang penolakan (Tahap 6)
+│   └── queries_luar_katalog.csv  ⏳ Kueri di luar katalog, dikunci sebelum dijalankan (Tahap 7)
 ├── notebooks/
 │   ├── 01_eda.ipynb              ✅ Exploratory Data Analysis
 │   ├── 02_preprocessing.ipynb    ✅ Uji tahapan preprocessing
 │   ├── 03_tfidf_cosine.ipynb     ✅ TF-IDF dan cosine similarity
-│   └── 04_evaluasi.ipynb         ⏳ Hit Rate@5, MRR, dan analisis (Tahap 5-6)
+│   └── 04_evaluasi.ipynb         ✅ Hit Rate@5, MRR, dan evaluasi S1-S4
 ├── src/
 │   ├── preprocess.py             ✅ Fungsi pembersihan teks
-│   └── search.py                 ✅ Mesin pencarian TF-IDF & Cosine Similarity
+│   ├── search.py                 ✅ Mesin pencarian TF-IDF & Cosine Similarity
+│   └── rag.py                    ⏳ Augmentation, jawaban ekstraktif, dan penolakan (Tahap 6)
 ├── models/
-│   ├── tfidf_vectorizer.pkl      ⏳ Vectorizer skenario terbaik (Tahap 6)
-│   └── tfidf_matrix.pkl          ⏳ Matriks dokumen skenario terbaik (Tahap 6)
+│   ├── tfidf_vectorizer.pkl      ⏳ Vectorizer skenario terbaik (Tahap 8)
+│   └── tfidf_matrix.pkl          ⏳ Matriks dokumen skenario terbaik (Tahap 8)
 ├── results/
 │   ├── fig_distribusi_panjang_sinopsis.png  ✅ Hasil EDA
-│   ├── hasil_skenario.csv        ⏳ Metrik S1 sampai S4 (Tahap 5)
-│   └── analisis_kegagalan.csv    ⏳ Penyebab kueri gagal (Tahap 6)
+│   ├── fig_perbandingan_skenario.png        ✅ Grafik Hit Rate@5 dan MRR S1-S4
+│   ├── peringkat_mentah.csv                 ✅ Peringkat mentah 30 kueri x 4 skenario
+│   ├── hasil_skenario.csv                   ✅ Ringkasan metrik S1 sampai S4
+│   ├── hit_at_k.csv                         ✅ Hit@1/3/5/10 per skenario
+│   ├── uji_signifikansi.csv                 ✅ Wilcoxon (RR, koreksi Holm) & McNemar (Hit@5)
+│   └── analisis_kegagalan.csv               ⏳ Penyebab kueri gagal (Tahap 7)
 ├── weekly_log.md                 ✅ Catatan progres per tahap
 ├── requirements.txt              ✅ Dependensi
 ├── .gitignore                    ✅
@@ -82,5 +113,6 @@ Buka notebook dari folder `notebooks/`. Notebook membaca data lewat path relatif
 1. **Holle dkk. (2026)**: membandingkan TF-IDF, Word2Vec, dan FastText dengan cosine similarity pada sinopsis film TMDb. TF-IDF memberi hasil terbaik dan tercepat. Dipakai sebagai pembenaran baseline dan acuan konfigurasi.
 2. **Febrian & Permana (2026)**: sistem rekomendasi film berbasis konten (TF-IDF + cosine) pada sinopsis, dengan catatan kegagalan pada kata kunci ambigu. Dipakai sebagai contoh penerapan dan bahan analisis kegagalan.
 3. **Alfian dkk. (2026)**: deteksi kemiripan judul pendek dengan TF-IDF + cosine, termasuk uji ablasi dengan dan tanpa stemming. Dipakai sebagai acuan rancangan perbandingan skenario preprocessing.
+4. **Materi praktikum RAG (P10-P11)** dari dosen pengampu: acuan rancangan alur RAG, jawaban ekstraktif dengan sumber, dan perilaku menolak menjawab. Kode tidak disalin, hanya dipakai sebagai acuan desain.
 
 Daftar pustaka lengkap ditulis pada laporan akhir (Tahap 8).

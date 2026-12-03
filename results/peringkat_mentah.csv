@@ -1,0 +1,121 @@
+scenario,query_id,query_type,target_title,rank,score,hit_at_1,hit_at_5,rr,top1_predicted,top1_score,elapsed_ms
+S1,1,berisik,You Don't Mess with the Zohan,92,0.0739,0,0,0.01087,G.I. Joe: Retaliation,0.2044,23.0
+S1,2,berisik,Evan Almighty,6,0.1291,0,0,0.166667,Hercules,0.1626,19.66
+S1,3,berisik,Rio,1,0.2707,1,1,1.0,Rio,0.2707,15.33
+S1,4,berisik,Fun with Dick and Jane,1,0.1818,1,1,1.0,Fun with Dick and Jane,0.1818,17.14
+S1,5,fokus,Poseidon,1,0.2348,1,1,1.0,Poseidon,0.2348,19.05
+S1,6,fokus,Tower Heist,1,0.232,1,1,1.0,Tower Heist,0.232,15.74
+S1,7,berisik,The Devil's Own,10,0.106,0,0,0.1,G.I. Joe: Retaliation,0.1538,16.81
+S1,8,berisik,Frozen,1,0.2635,1,1,1.0,Frozen,0.2635,21.47
+S1,9,fokus,Iron Man,1,0.2185,1,1,1.0,Iron Man,0.2185,27.63
+S1,10,fokus,Flubber,1,0.2604,1,1,1.0,Flubber,0.2604,145.68
+S1,11,fokus,Batman v Superman: Dawn of Justice,1,0.1529,1,1,1.0,Batman v Superman: Dawn of Justice,0.1529,18.23
+S1,12,berisik,Dinosaur,1,0.2925,1,1,1.0,Dinosaur,0.2925,26.33
+S1,13,fokus,Arthur Christmas,3,0.1356,0,1,0.333333,Real Steel,0.1721,22.36
+S1,14,fokus,47 Ronin,1,0.2189,1,1,1.0,47 Ronin,0.2189,26.05
+S1,15,fokus,The Saint,1,0.1814,1,1,1.0,The Saint,0.1814,24.19
+S1,16,berisik,Ocean's Eleven,1,0.1512,1,1,1.0,Ocean's Eleven,0.1512,36.89
+S1,17,fokus,Journey 2: The Mysterious Island,4,0.1207,0,1,0.25,Six Days Seven Nights,0.1639,35.23
+S1,18,fokus,Spider-Man 2,88,0.067,0,0,0.011364,Nine,0.1485,33.17
+S1,19,berisik,Gangs of New York,7,0.1319,0,0,0.142857,Mad Max: Fury Road,0.1675,48.93
+S1,20,fokus,Collateral Damage,47,0.0924,0,0,0.021277,Terminator Genisys,0.2036,39.02
+S1,21,berisik,A Sound of Thunder,44,0.0742,0,0,0.022727,G.I. Joe: Retaliation,0.1137,29.5
+S1,22,berisik,Pompeii,1,0.2474,1,1,1.0,Pompeii,0.2474,25.39
+S1,23,berisik,Public Enemies,3,0.1495,0,1,0.333333,RED 2,0.1646,25.06
+S1,24,berisik,Sherlock Holmes,13,0.0918,0,0,0.076923,Last Action Hero,0.135,37.58
+S1,25,berisik,G.I. Joe: The Rise of Cobra,1,0.1765,1,1,1.0,G.I. Joe: The Rise of Cobra,0.1765,29.87
+S1,26,fokus,Lost in Space,4,0.1337,0,1,0.25,Star Trek Beyond,0.1471,30.44
+S1,27,fokus,Red Dragon,26,0.072,0,0,0.038462,The Adventures of Pluto Nash,0.166,30.46
+S1,28,fokus,How the Grinch Stole Christmas,67,0.0636,0,0,0.014925,Mulan,0.1315,16.82
+S1,29,berisik,X-Men: First Class,43,0.0811,0,0,0.023256,Thirteen Days,0.1612,17.21
+S1,30,fokus,Jurassic Park III,439,0.0182,0,0,0.002278,Six Days Seven Nights,0.1828,16.1
+S2,1,berisik,You Don't Mess with the Zohan,96,0.0805,0,0,0.010417,Top Cat Begins,0.187,17.35
+S2,2,berisik,Evan Almighty,10,0.1158,0,0,0.1,Hercules,0.1883,16.48
+S2,3,berisik,Rio,1,0.2713,1,1,1.0,Rio,0.2713,13.73
+S2,4,berisik,Fun with Dick and Jane,1,0.1697,1,1,1.0,Fun with Dick and Jane,0.1697,15.22
+S2,5,fokus,Poseidon,1,0.2058,1,1,1.0,Poseidon,0.2058,20.23
+S2,6,fokus,Tower Heist,1,0.2439,1,1,1.0,Tower Heist,0.2439,18.77
+S2,7,berisik,The Devil's Own,4,0.121,0,1,0.25,The Departed,0.1649,15.22
+S2,8,berisik,Frozen,1,0.2463,1,1,1.0,Frozen,0.2463,18.18
+S2,9,fokus,Iron Man,1,0.212,1,1,1.0,Iron Man,0.212,13.15
+S2,10,fokus,Flubber,1,0.3168,1,1,1.0,Flubber,0.3168,13.75
+S2,11,fokus,Batman v Superman: Dawn of Justice,1,0.1676,1,1,1.0,Batman v Superman: Dawn of Justice,0.1676,13.77
+S2,12,berisik,Dinosaur,1,0.2939,1,1,1.0,Dinosaur,0.2939,17.6
+S2,13,fokus,Arthur Christmas,2,0.1399,0,1,0.5,Real Steel,0.1813,14.11
+S2,14,fokus,47 Ronin,1,0.2059,1,1,1.0,47 Ronin,0.2059,15.89
+S2,15,fokus,The Saint,1,0.1773,1,1,1.0,The Saint,0.1773,14.71
+S2,16,berisik,Ocean's Eleven,1,0.1784,1,1,1.0,Ocean's Eleven,0.1784,15.43
+S2,17,fokus,Journey 2: The Mysterious Island,10,0.0999,0,0,0.1,Six Days Seven Nights,0.1524,15.42
+S2,18,fokus,Spider-Man 2,112,0.0576,0,0,0.008929,True Lies,0.1479,14.6
+S2,19,berisik,Gangs of New York,1,0.1769,1,1,1.0,Gangs of New York,0.1769,13.49
+S2,20,fokus,Collateral Damage,2,0.1851,0,1,0.5,Terminator Genisys,0.2045,15.12
+S2,21,berisik,A Sound of Thunder,52,0.077,0,0,0.019231,Men in Black 3,0.1381,16.9
+S2,22,berisik,Pompeii,1,0.2443,1,1,1.0,Pompeii,0.2443,21.53
+S2,23,berisik,Public Enemies,1,0.1474,1,1,1.0,Public Enemies,0.1474,15.86
+S2,24,berisik,Sherlock Holmes,1,0.1605,1,1,1.0,Sherlock Holmes,0.1605,15.27
+S2,25,berisik,G.I. Joe: The Rise of Cobra,1,0.1453,1,1,1.0,G.I. Joe: The Rise of Cobra,0.1453,13.17
+S2,26,fokus,Lost in Space,4,0.1358,0,1,0.25,The Martian,0.15,14.52
+S2,27,fokus,Red Dragon,32,0.0728,0,0,0.03125,The Adventures of Pluto Nash,0.1708,18.55
+S2,28,fokus,How the Grinch Stole Christmas,33,0.0687,0,0,0.030303,Dark Shadows,0.1125,19.8
+S2,29,berisik,X-Men: First Class,12,0.1069,0,0,0.083333,Thirteen Days,0.1618,15.17
+S2,30,fokus,Jurassic Park III,175,0.0417,0,0,0.005714,Six Days Seven Nights,0.1991,16.44
+S3,1,berisik,You Don't Mess with the Zohan,31,0.0468,0,0,0.032258,Bolt,0.14,26.14
+S3,2,berisik,Evan Almighty,1,0.1065,1,1,1.0,Evan Almighty,0.1065,17.65
+S3,3,berisik,Rio,1,0.2616,1,1,1.0,Rio,0.2616,14.54
+S3,4,berisik,Fun with Dick and Jane,1,0.1204,1,1,1.0,Fun with Dick and Jane,0.1204,17.07
+S3,5,fokus,Poseidon,1,0.2067,1,1,1.0,Poseidon,0.2067,17.25
+S3,6,fokus,Tower Heist,1,0.235,1,1,1.0,Tower Heist,0.235,14.95
+S3,7,berisik,The Devil's Own,2,0.1056,0,1,0.5,The Departed,0.1651,15.9
+S3,8,berisik,Frozen,1,0.1788,1,1,1.0,Frozen,0.1788,16.1
+S3,9,fokus,Iron Man,1,0.2182,1,1,1.0,Iron Man,0.2182,16.82
+S3,10,fokus,Flubber,1,0.2879,1,1,1.0,Flubber,0.2879,14.28
+S3,11,fokus,Batman v Superman: Dawn of Justice,1,0.1786,1,1,1.0,Batman v Superman: Dawn of Justice,0.1786,14.09
+S3,12,berisik,Dinosaur,1,0.3046,1,1,1.0,Dinosaur,0.3046,13.99
+S3,13,fokus,Arthur Christmas,2,0.1064,0,1,0.5,Real Steel,0.1167,16.92
+S3,14,fokus,47 Ronin,1,0.1911,1,1,1.0,47 Ronin,0.1911,14.6
+S3,15,fokus,The Saint,1,0.1604,1,1,1.0,The Saint,0.1604,19.93
+S3,16,berisik,Ocean's Eleven,1,0.1707,1,1,1.0,Ocean's Eleven,0.1707,13.89
+S3,17,fokus,Journey 2: The Mysterious Island,12,0.0705,0,0,0.083333,Six Days Seven Nights,0.1361,14.6
+S3,18,fokus,Spider-Man 2,500,0.0,0,0,0.002,K-19: The Widowmaker,0.1202,13.6
+S3,19,berisik,Gangs of New York,1,0.124,1,1,1.0,Gangs of New York,0.124,25.45
+S3,20,fokus,Collateral Damage,2,0.1355,0,1,0.5,Terminator Genisys,0.1579,15.16
+S3,21,berisik,A Sound of Thunder,16,0.0633,0,0,0.0625,Men in Black 3,0.1161,17.22
+S3,22,berisik,Pompeii,1,0.1978,1,1,1.0,Pompeii,0.1978,21.48
+S3,23,berisik,Public Enemies,1,0.1274,1,1,1.0,Public Enemies,0.1274,16.15
+S3,24,berisik,Sherlock Holmes,1,0.1629,1,1,1.0,Sherlock Holmes,0.1629,21.43
+S3,25,berisik,G.I. Joe: The Rise of Cobra,1,0.1186,1,1,1.0,G.I. Joe: The Rise of Cobra,0.1186,19.59
+S3,26,fokus,Lost in Space,1,0.1433,1,1,1.0,Lost in Space,0.1433,16.84
+S3,27,fokus,Red Dragon,22,0.0444,0,0,0.045455,Mission: Impossible III,0.1375,24.59
+S3,28,fokus,How the Grinch Stole Christmas,21,0.0451,0,0,0.047619,Mulan,0.0932,16.26
+S3,29,berisik,X-Men: First Class,4,0.0901,0,1,0.25,Flubber,0.1504,15.77
+S3,30,fokus,Jurassic Park III,35,0.0376,0,0,0.028571,Six Days Seven Nights,0.1818,14.0
+S4,1,berisik,You Don't Mess with the Zohan,21,0.0629,0,0,0.047619,Bolt,0.1582,17.66
+S4,2,berisik,Evan Almighty,2,0.0952,0,1,0.5,The Campaign,0.1298,22.98
+S4,3,berisik,Rio,1,0.2477,1,1,1.0,Rio,0.2477,15.96
+S4,4,berisik,Fun with Dick and Jane,1,0.1606,1,1,1.0,Fun with Dick and Jane,0.1606,15.35
+S4,5,fokus,Poseidon,1,0.1972,1,1,1.0,Poseidon,0.1972,16.73
+S4,6,fokus,Tower Heist,1,0.2354,1,1,1.0,Tower Heist,0.2354,18.03
+S4,7,berisik,The Devil's Own,5,0.0819,0,1,0.2,The Departed,0.1656,16.48
+S4,8,berisik,Frozen,1,0.2089,1,1,1.0,Frozen,0.2089,14.32
+S4,9,fokus,Iron Man,1,0.3464,1,1,1.0,Iron Man,0.3464,17.81
+S4,10,fokus,Flubber,1,0.2873,1,1,1.0,Flubber,0.2873,18.66
+S4,11,fokus,Batman v Superman: Dawn of Justice,1,0.235,1,1,1.0,Batman v Superman: Dawn of Justice,0.235,21.28
+S4,12,berisik,Dinosaur,1,0.3087,1,1,1.0,Dinosaur,0.3087,20.97
+S4,13,fokus,Arthur Christmas,2,0.1412,0,1,0.5,RED 2,0.1602,15.23
+S4,14,fokus,47 Ronin,1,0.2552,1,1,1.0,47 Ronin,0.2552,15.57
+S4,15,fokus,The Saint,1,0.1663,1,1,1.0,The Saint,0.1663,17.04
+S4,16,berisik,Ocean's Eleven,1,0.142,1,1,1.0,Ocean's Eleven,0.142,16.69
+S4,17,fokus,Journey 2: The Mysterious Island,23,0.0638,0,0,0.043478,Six Days Seven Nights,0.1334,17.49
+S4,18,fokus,Spider-Man 2,500,0.0,0,0,0.002,K-19: The Widowmaker,0.1231,15.88
+S4,19,berisik,Gangs of New York,1,0.131,1,1,1.0,Gangs of New York,0.131,17.75
+S4,20,fokus,Collateral Damage,2,0.133,0,1,0.5,Terminator Genisys,0.15,14.94
+S4,21,berisik,A Sound of Thunder,18,0.0642,0,0,0.055556,Shin Godzilla,0.1209,17.93
+S4,22,berisik,Pompeii,1,0.228,1,1,1.0,Pompeii,0.228,20.78
+S4,23,berisik,Public Enemies,1,0.1512,1,1,1.0,Public Enemies,0.1512,17.75
+S4,24,berisik,Sherlock Holmes,1,0.1583,1,1,1.0,Sherlock Holmes,0.1583,16.14
+S4,25,berisik,G.I. Joe: The Rise of Cobra,1,0.1268,1,1,1.0,G.I. Joe: The Rise of Cobra,0.1268,15.9
+S4,26,fokus,Lost in Space,1,0.1436,1,1,1.0,Lost in Space,0.1436,18.48
+S4,27,fokus,Red Dragon,34,0.0435,0,0,0.029412,Transformers: Age of Extinction,0.1337,15.29
+S4,28,fokus,How the Grinch Stole Christmas,18,0.0598,0,0,0.055556,Mulan,0.1201,16.65
+S4,29,berisik,X-Men: First Class,4,0.1075,0,1,0.25,Thirteen Days,0.1454,16.09
+S4,30,fokus,Jurassic Park III,61,0.0358,0,0,0.016393,Six Days Seven Nights,0.1592,16.99

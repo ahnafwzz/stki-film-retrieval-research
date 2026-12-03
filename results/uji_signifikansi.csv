@@ -1,0 +1,6 @@
+pasangan,selisih_mrr,wilcoxon_stat,wilcoxon_p_rr,mcnemar_b_only,mcnemar_a_only,mcnemar_p_hit5,wilcoxon_p_holm,signifikan_holm
+S1 vs S2,0.103,29.5,0.0832,4,1,0.375,0.1664,False
+S2 vs S3,0.0721,4.0,0.0099,2,0,0.5,0.0297,True
+S3 vs S4,-0.0284,6.0,0.0929,0,0,1.0,0.1664,False
+S1 vs S3,0.1751,9.5,0.0025,6,1,0.125,0.0125,True
+S1 vs S4,0.1467,12.0,0.0038,6,1,0.125,0.0152,True

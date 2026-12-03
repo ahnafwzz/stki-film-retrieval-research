@@ -10,10 +10,10 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 | 2 | Modul `preprocess.py` (S1 sampai S4) | 22 Okt 2026 | Selesai ✅ |
 | 3 | Pemilihan 30 film target dan penulisan 30 kueri uji | 19 Nov 2026 | Selesai ✅ |
 | 4 | TF-IDF, cosine similarity, dan fungsi ranking | 26 Nov 2026 | Selesai ✅ |
-| 5 | Eksperimen S1 sampai S4 (Hit Rate@5 dan MRR) | - | Belum |
-| 6 | Analisis kegagalan dan ekspor model | - | Belum |
-| 7 | Aplikasi Streamlit (repo produk) | - | Belum |
-| 8 | Laporan akhir dan persiapan demo | - | Belum |
+| 5 | Evaluasi Retrieval S1 sampai S4 (Hit@1/3/5/10 dan MRR) | 3 Des 2026 | Selesai ✅ |
+| 6 | Augmentation dan jawaban ekstraktif (`src/rag.py`, aturan penolakan) | - | Belum |
+| 7 | Evaluasi RAG (kueri luar katalog, penolakan) dan analisis kegagalan | - | Belum |
+| 8 | Aplikasi Streamlit (repo produk), ekspor model, dan laporan akhir | - | Belum |
 
 ---
 
@@ -104,3 +104,85 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 - Ukuran matriks TF-IDF (500 dokumen): **S1 = 6.603**, **S2 = 6.101**, **S3 = 5.988**, dan **S4 = 4.616** fitur unik, dengan kepadatan (*density*) di bawah 1%.
 - Waktu pencarian rata-rata sekitar **10 ms per kueri** (termasuk ekstraksi *matched terms*), jauh di bawah batas 2 detik.
 - Uji kewarasan lulus sepenuhnya: **500 dari 500** film menemukan dirinya sendiri di peringkat #1 pada seluruh skenario, kueri tanpa kata dikenal mengembalikan hasil kosong (target berperingkat 500), dan hasil `search()` konsisten dengan `get_target_rank()`.
+
+---
+
+## Tahap 5: Evaluasi Retrieval S1 sampai S4
+
+**Tanggal:** 3 Desember 2026  
+**Target:** Mengevaluasi seluruh 30 kueri uji yang telah dikunci pada empat skenario *preprocessing* (S1–S4) menggunakan metrik Hit Rate@5, Hit Rate@1, dan MRR.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Eksekusi eksperimen (`notebooks/04_evaluasi.ipynb`):** Menjalankan 30 kueri uji (15 fokus, 15 berisik) terhadap `CineMatchEngine` untuk S1–S4 (total 120 pengujian) dan menyimpan peringkat mentah ke `results/peringkat_mentah.csv`.
+2. **Rekapitulasi & visualisasi:** Menghitung Hit Rate@5, Hit Rate@1, MRR, rata-rata peringkat, dan waktu pencarian pada keseluruhan kueri maupun per tipe (`fokus` vs `berisik`) ke `results/hasil_skenario.csv`, serta menyimpan grafik perbandingan ke `results/fig_perbandingan_skenario.png`.
+3. **Uji signifikansi:** Menjalankan uji Wilcoxon (Reciprocal Rank) dan McNemar exact (Hit@5) antar pasangan skenario menggunakan `scipy.stats`, menambahkan koreksi Holm untuk lima perbandingan, lalu menyimpan hasilnya ke `results/uji_signifikansi.csv`.
+
+4. **Hit@k:** Menghitung Hit@1, Hit@3, Hit@5, dan Hit@10 dari peringkat mentah (tanpa mencari ulang) ke `results/hit_at_k.csv` untuk menentukan jumlah konteks pada tahap Augmentation.
+
+### Hasil Utama
+
+| Skenario | Hit Rate@5 | Hit Rate@1 | MRR | Mean Rank |
+|----------|------------|------------|-----|-----------|
+| **S1** | 0,6000 (18/30) | 0,4667 (14/30) | 0,5266 | 30,33 |
+| **S2** | 0,7000 (21/30) | 0,5667 (17/30) | 0,6296 | 18,70 |
+| **S3** | **0,7667 (23/30)** | **0,6333 (19/30)** | **0,7017** | 22,20 |
+| **S4** | **0,7667 (23/30)** | 0,6000 (18/30) | 0,6733 | 23,60 |
+
+Hit@k per skenario:
+
+| Skenario | Hit@1 | Hit@3 | Hit@5 | Hit@10 |
+|----------|-------|-------|-------|--------|
+| S1 | 0,4667 | 0,5333 | 0,6000 | 0,7000 |
+| S2 | 0,5667 | 0,6333 | 0,7000 | 0,7667 |
+| S3 | 0,6333 | 0,7333 | 0,7667 | 0,7667 |
+| S4 | 0,6000 | 0,7000 | 0,7667 | 0,7667 |
+
+- **Pemilihan k:** pada S3, Hit@5 dan Hit@10 sama, jadi menaikkan k ke 10 tidak menambah film target baru. k = 5 dipakai sebagai jumlah sinopsis konteks pada tahap Augmentation (pengamatan deskriptif dari 30 kueri uji).
+
+- **Skenario terbaik:** **S3** (tanpa *stemming*) mencatat MRR tertinggi (0,7017) dan Hit Rate@1 tertinggi (0,6333), sementara S4 (*Porter stemming*) sedikit menurunkan MRR menjadi 0,6733. Hit Rate@5 S3 dan S4 sama.
+- **Kriteria keberhasilan proposal terpenuhi:** Hit Rate@5 S4 = 0,7667 (target minimal 0,70) dan naik 16,7 poin persentase dari S1.
+- **Fokus vs Berisik (deskriptif, 15 kueri per tipe, tanpa uji signifikansi):** pada S1 kueri berisik lebih buruk (Hit Rate@5 0,5333 vs 0,6667), tetapi mulai S2 lebih baik (MRR 0,6975 vs 0,5617), dan pada S3 Hit Rate@5 0,8667 vs 0,6667 (MRR 0,7897 vs 0,6138). Keunggulan sudah muncul sebelum *stopword* dibuang, sehingga penyebabnya bukan *stopword removal*. Kemungkinan penyebabnya kueri berisik lebih panjang (~83 vs ~42 kata) dan memuat lebih banyak detail alur; efek *noise* dan panjang tidak dapat dipisahkan.
+- **Kasus gagal:** Jumlah kasus di luar Top-5: S1 = 12, S2 = 9, S3 = 7, S4 = 7 (dari 30 kueri per skenario). Salah satunya *Spider-Man 2* dengan skor 0,0000 pada S3 dan S4 akibat *vocabulary mismatch* murni. Semua kasus akan dibedah pada Tahap 6.
+
+### Uji Signifikansi
+
+Wilcoxon pada *reciprocal rank* per kueri dan McNemar exact pada Hit@5 (α = 0,05). Karena ada lima perbandingan, p-value Wilcoxon dilaporkan juga dengan koreksi Holm.
+
+| Pasangan | Selisih MRR | Wilcoxon p | p Holm | McNemar p (Hit@5) |
+|----------|-------------|------------|--------|-------------------|
+| S1 vs S2 | +0,1030 | 0,0832 | 0,1664 | 0,375 |
+| S2 vs S3 | +0,0721 | 0,0099 | 0,0297 | 0,5 |
+| S3 vs S4 | −0,0284 | 0,0929 | 0,1664 | 1,0 |
+| S1 vs S3 | +0,1751 | 0,0025 | 0,0125 | 0,125 |
+| S1 vs S4 | +0,1467 | 0,0038 | 0,0152 | 0,125 |
+
+- Perbandingan utama **S1 vs S4 signifikan** dan tetap signifikan setelah koreksi Holm. **S1 vs S3** dan **S2 vs S3** juga signifikan setelah koreksi. **S1 vs S2** dan **S3 vs S4** tidak signifikan, jadi *stemming* tidak memberi tambahan yang berarti dibanding S3.
+- McNemar pada Hit@5 tidak signifikan di semua pasangan (p ≥ 0,125) karena jumlah pasangan diskordan kecil pada N = 30.
+
+### Catatan dan Keterbatasan
+
+- Waktu pencarian di bawah 30 ms per kueri pada semua skenario, dan tidak dipakai untuk membandingkan skenario karena dipengaruhi urutan eksekusi dan pemanasan.
+- Skenario terbaik dipilih dari 30 kueri yang sama dengan evaluasi, sehingga angkanya cenderung sedikit optimistis.
+- Draf kueri uji dibantu AI (lihat Tahap 3), sehingga bisa lebih dekat ke gaya sinopsis daripada ingatan manusia. Hasilnya berpotensi lebih optimistis daripada kueri pengguna sebenarnya.
+- Perbandingan fokus vs berisik hanya deskriptif: tiap tipe 15 kueri pada film yang berbeda, dan panjang kueri ikut berbeda.
+
+### Rencana Tahap 6
+
+- Membuat `src/rag.py`: mengambil 5 sinopsis teratas dari mesin S3, menyusun konteks (Augmentation), lalu menghasilkan jawaban ekstraktif berisi judul film teratas, kalimat bukti dari sinopsis, skor, kata yang cocok, dan sumber.
+- Menambahkan aturan penolakan berbasis skor. Ambang ditentukan pada kueri latihan terpisah (`dataset/queries_latihan.csv`), bukan pada 30 kueri uji.
+- Pembangkitan jawaban dengan LLM bersifat opsional. Jika tidak dijalankan, dilaporkan sebagai belum dijalankan dan tidak ada skor yang diisi.
+
+### Rencana Tahap 7
+
+- Mengevaluasi alur RAG pada 30 kueri uji dan kueri di luar katalog (`dataset/queries_luar_katalog.csv`, dikunci sebelum dijalankan): ketepatan jawaban dan sumber, penolakan yang benar, dan penolakan yang keliru.
+- Membedah penyebab kegagalan ke dalam kategori (`results/analisis_kegagalan.csv`).
+
+---
+
+## Catatan Perubahan Arah (Penyesuaian ke Arsitektur RAG)
+
+- Mengacu pada arahan dosen dan materi praktikum RAG (P10-P11), CineMatch dikembangkan dari pencarian leksikal murni menjadi alur RAG tanpa mengulang komponen yang sudah dibangun.
+- **Tahap 1-5** dipertahankan sebagai komponen **Retrieval** (TF-IDF + cosine similarity, skenario terbaik S3). Pada S3 Hit@5 dan Hit@10 sama (0,7667), sehingga k = 5 dipakai sebagai jumlah sinopsis konteks.
+- **Tahap 6-8** disesuaikan: modul augmentasi dan jawaban ekstraktif beserta aturan penolakan (Tahap 6), evaluasi RAG pada kueri di dalam dan di luar katalog serta analisis kegagalan (Tahap 7), lalu aplikasi Streamlit dan laporan akhir (Tahap 8). Penggunaan LLM bersifat opsional, mengikuti materi praktikum.
