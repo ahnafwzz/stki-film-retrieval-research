@@ -1,0 +1,13 @@
+dev_id,in_catalog,target_title,query
+D1,True,Avatar,A paralyzed former soldier controls an alien body on a lush distant moon and ends up defending the native tribe against human mining forces.
+D2,True,Inception,A skilled thief who enters people's subconscious dreams to steal corporate secrets takes a final job to plant an idea inside an heir's mind.
+D3,True,Pirates of the Caribbean: At World's End,A crew of outlaws sails to the end of the world to rescue their eccentric captain and unite rival pirate lords against a ruthless trading company.
+D4,True,King Kong,A film director travels with an actress to a mysterious uncharted island where they encounter dinosaurs and capture a giant gorilla to exhibit in New York.
+D5,True,Mulan,A brave young woman disguises herself as a male soldier to take her aging father's place in the imperial army and fight invading warriors.
+D6,True,Bolt,A white television dog who mistakenly believes his scripted superpowers are real gets accidentally shipped across the country and tries to find his owner.
+O1,False,,A poor South Korean family schemes to get hired one by one as tutors and housekeepers inside a wealthy architect's minimalist mansion.
+O2,False,,An exhausted Chinese-American laundromat owner jumps across bizarre parallel universes during a tax audit to stop a multiverse threat.
+O3,False,,Ten impoverished children on an Indonesian tin-mining island fight to keep their collapsing wooden elementary school open with two dedicated teachers.
+O4,False,,A brilliant theoretical physicist leads a top-secret desert laboratory during World War II to build the first atomic bomb before facing security hearings.
+O5,False,,A retired chess grandmaster runs a midnight sourdough bakery aboard a floating steam train crossing frozen northern oceans.
+O6,False,,An underwater librarian translates ancient whale melodies to prevent a dormant glass volcano from shattering an abyssal city.

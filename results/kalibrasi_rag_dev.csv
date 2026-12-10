@@ -1,0 +1,13 @@
+dev_id,in_catalog,target_title,top1_score,target_rank_top5,abstained,abstain_reason,llm_candidate,pred_title,cited_rank,tepat,llm_calls,retrieval_ms,llm_ms,elapsed_ms
+D1,True,Avatar,0.1605,2.0,True,llm_context_mismatch,The Adventures of Pluto Nash,-,,False,2,79.15,21947.42,22026.89
+D2,True,Inception,0.326,1.0,False,-,Inception,Inception,1.0,True,1,35.5,8931.43,8967.24
+D3,True,Pirates of the Caribbean: At World's End,0.134,,True,llm_context_mismatch,Pirates of the Caribbean: The Curse of the Black Pearl,-,,False,2,26.19,22109.12,22135.74
+D4,True,King Kong,0.2381,1.0,False,-,King Kong,King Kong,1.0,True,1,21.82,13626.43,13648.43
+D5,True,Mulan,0.2892,1.0,False,-,Mulan,Mulan,1.0,True,1,31.74,12517.06,12549.34
+D6,True,Bolt,0.2214,1.0,False,-,Bolt,Bolt,1.0,True,1,23.25,15101.83,15125.54
+O1,False,(Luar Katalog),0.1893,,True,llm_context_mismatch,Mirror Mirror,-,,True,2,31.11,21629.67,21661.12
+O2,False,(Luar Katalog),0.1636,,True,llm_context_mismatch,X-Men: First Class,-,,True,2,208.17,23992.96,24201.57
+O3,False,(Luar Katalog),0.1248,,True,low_retrieval_score,-,-,,True,0,24.34,0.0,24.36
+O4,False,(Luar Katalog),0.1306,,True,llm_context_mismatch,Enemy at the Gates,-,,True,2,25.04,19096.36,19121.75
+O5,False,(Luar Katalog),0.1238,,True,low_retrieval_score,-,-,,True,0,21.38,0.0,21.39
+O6,False,(Luar Katalog),0.1483,,True,llm_context_mismatch,The Revenant,-,,True,2,15.92,20589.73,20606.51

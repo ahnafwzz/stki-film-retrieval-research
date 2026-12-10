@@ -11,7 +11,7 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 | 3 | Pemilihan 30 film target dan penulisan 30 kueri uji | 19 Nov 2026 | Selesai ✅ |
 | 4 | TF-IDF, cosine similarity, dan fungsi ranking | 26 Nov 2026 | Selesai ✅ |
 | 5 | Evaluasi Retrieval S1 sampai S4 (Hit@1/3/5/10 dan MRR) | 3 Des 2026 | Selesai ✅ |
-| 6 | Augmentation dan jawaban ekstraktif (`src/rag.py`, aturan penolakan) | - | Belum |
+| 6 | Augmentation, jawaban, dan gerbang penolakan (`src/rag.py`) | 6 Des 2026 | Selesai ✅ |
 | 7 | Evaluasi RAG (kueri luar katalog, penolakan) dan analisis kegagalan | - | Belum |
 | 8 | Aplikasi Streamlit (repo produk), ekspor model, dan laporan akhir | - | Belum |
 
@@ -47,7 +47,7 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 ### Catatan dan Keterbatasan
 
 - Subset 500 baris pertama bukan sampel acak, sehingga hasil eksperimen tidak digeneralisasi ke seluruh dataset TMDB.
-- Sinopsis yang pendek membatasi informasi yang bisa dicocokkan dan dicatat sebagai salah satu kategori penyebab kegagalan pada analisis di Tahap 6.
+- Sinopsis yang pendek membatasi informasi yang bisa dicocokkan dan dicatat sebagai salah satu kategori penyebab kegagalan pada analisis di Tahap 7.
 
 ---
 
@@ -144,7 +144,7 @@ Hit@k per skenario:
 - **Skenario terbaik:** **S3** (tanpa *stemming*) mencatat MRR tertinggi (0,7017) dan Hit Rate@1 tertinggi (0,6333), sementara S4 (*Porter stemming*) sedikit menurunkan MRR menjadi 0,6733. Hit Rate@5 S3 dan S4 sama.
 - **Kriteria keberhasilan proposal terpenuhi:** Hit Rate@5 S4 = 0,7667 (target minimal 0,70) dan naik 16,7 poin persentase dari S1.
 - **Fokus vs Berisik (deskriptif, 15 kueri per tipe, tanpa uji signifikansi):** pada S1 kueri berisik lebih buruk (Hit Rate@5 0,5333 vs 0,6667), tetapi mulai S2 lebih baik (MRR 0,6975 vs 0,5617), dan pada S3 Hit Rate@5 0,8667 vs 0,6667 (MRR 0,7897 vs 0,6138). Keunggulan sudah muncul sebelum *stopword* dibuang, sehingga penyebabnya bukan *stopword removal*. Kemungkinan penyebabnya kueri berisik lebih panjang (~83 vs ~42 kata) dan memuat lebih banyak detail alur; efek *noise* dan panjang tidak dapat dipisahkan.
-- **Kasus gagal:** Jumlah kasus di luar Top-5: S1 = 12, S2 = 9, S3 = 7, S4 = 7 (dari 30 kueri per skenario). Salah satunya *Spider-Man 2* dengan skor 0,0000 pada S3 dan S4 akibat *vocabulary mismatch* murni. Semua kasus akan dibedah pada Tahap 6.
+- **Kasus gagal:** Jumlah kasus di luar Top-5: S1 = 12, S2 = 9, S3 = 7, S4 = 7 (dari 30 kueri per skenario). Salah satunya *Spider-Man 2* dengan skor 0,0000 pada S3 dan S4 akibat *vocabulary mismatch* murni. Semua kasus akan dibedah pada Tahap 7.
 
 ### Uji Signifikansi
 
@@ -168,15 +168,38 @@ Wilcoxon pada *reciprocal rank* per kueri dan McNemar exact pada Hit@5 (α = 0,0
 - Draf kueri uji dibantu AI (lihat Tahap 3), sehingga bisa lebih dekat ke gaya sinopsis daripada ingatan manusia. Hasilnya berpotensi lebih optimistis daripada kueri pengguna sebenarnya.
 - Perbandingan fokus vs berisik hanya deskriptif: tiap tipe 15 kueri pada film yang berbeda, dan panjang kueri ikut berbeda.
 
-### Rencana Tahap 6
+---
 
-- Membuat `src/rag.py`: mengambil 5 sinopsis teratas dari mesin S3, menyusun konteks (Augmentation), lalu menghasilkan jawaban ekstraktif berisi judul film teratas, kalimat bukti dari sinopsis, skor, kata yang cocok, dan sumber.
-- Menambahkan aturan penolakan berbasis skor. Ambang ditentukan pada kueri latihan terpisah (`dataset/queries_latihan.csv`), bukan pada 30 kueri uji.
-- Pembangkitan jawaban dengan LLM bersifat opsional. Jika tidak dijalankan, dilaporkan sebagai belum dijalankan dan tidak ada skor yang diisi.
+## Tahap 6: Augmentation, Jawaban, dan Gerbang Penolakan (RAG)
+
+**Tanggal:** 10 Desember 2026  
+**Target:** Membangun komponen Augmentation dan Generation di atas mesin retrieval S3, lengkap dengan aturan penolakan yang ditentukan dari kueri latihan terpisah.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Modul RAG (`src/rag.py`):** Kelas `CineMatchRAG` mengambil 5 sinopsis teratas dari mesin S3 (Augmentation) dan memiliki tiga mode jawaban: `extractive` (tanpa LLM, judul teratas beserta kalimat bukti dari sinopsis), `rag` (LLM memilih dari 3 kandidat teratas), dan `llm_only` (pembanding tanpa retrieval). LLM dipanggil lewat Ollama (`qwen2.5:1.5b`, HTTP lokal) sehingga tidak menambah dependensi berat.
+2. **Gerbang penolakan 3 zona** berdasarkan skor Top-1: di bawah 0,13 ditolak otomatis; 0,13 sampai di bawah 0,20 LLM memilih lalu diverifikasi 1-lawan-1; 0,20 ke atas LLM memilih dan langsung diterima. Opsi `verify` (`gray`, `always`, `never`) disiapkan untuk perbandingan pada Tahap 7.
+3. **Kueri latihan (`dataset/queries_latihan.csv`):** 12 kueri (6 dalam katalog, 6 luar katalog) dengan film target yang tidak beririsan dengan 30 kueri uji (diperiksa otomatis di notebook). Ambang ditentukan dari kueri ini, bukan dari kueri uji.
+4. **Keluaran terstruktur dan pengujian (`notebooks/05_rag_pipeline.ipynb`):** Jawaban berisi `predicted_title`, `cited_rank`, status penolakan beserta alasannya, kalimat bukti, serta rincian waktu retrieval dan LLM. Logika routing, parser keluaran LLM, dan validasi argumen diuji dengan LLM palsu (22 dari 22 uji lolos) tanpa memerlukan Ollama. Hasil kalibrasi dengan Ollama disimpan di `results/kalibrasi_rag_dev.csv`.
+
+### Temuan Penting
+
+- Skor Top-1 kueri latihan dalam katalog berkisar 0,1340 sampai 0,3260, sedangkan luar katalog 0,1238 sampai 0,1893. Karena rentangnya tumpang tindih, satu ambang tunggal paling baik hanya mencapai akurasi gerbang 0,8333 (pada ambang 0,19 sampai 0,20). Karena itu dipakai dua batas: 0,13 (tepat di bawah skor terendah dalam katalog) dan 0,20 (di atas skor tertinggi luar katalog).
+- Kalibrasi dengan Ollama pada 12 kueri latihan: 4 dari 6 kueri dalam katalog dijawab tepat, dan 6 dari 6 kueri luar katalog ditolak (2 oleh skor, 4 oleh verifikasi LLM). Dua kueri dalam katalog yang tidak tepat berawal dari retrieval: film target berada di peringkat 2 (*Avatar*) dan peringkat 30 (*Pirates of the Caribbean: At World's End*, tertukar dengan film pertamanya).
+- Waktu respons mode `rag` rata-rata sekitar 12 detik per kueri pada CPU (retrieval hanya puluhan milidetik, sisanya waktu LLM). Target 2 detik pada proposal hanya terpenuhi oleh jalur retrieval dan ekstraktif.
+- Ketepatan mode `rag` dibatasi oleh Hit@3 S3 (0,7333) karena LLM hanya memilih dari 3 kandidat teratas.
+
+### Catatan dan Keterbatasan
+
+- Ambang berasal dari 12 kueri latihan (masing-masing 6), sehingga rapuh. Setelah tahap ini ambang, prompt, dan konfigurasi `src/rag.py` dikunci dan tidak diubah setelah melihat hasil uji.
+- Model `qwen2.5:1.5b` berukuran kecil, sehingga verifikasi 1-lawan-1 bisa keliru dan hasil kalibrasi tidak dapat digeneralisasi.
+- Pembangkitan jawaban dengan LLM bersifat opsional. Mode `extractive` tidak membutuhkan LLM.
+- Format prompt pembanding `llm_only` ditetapkan sebelum evaluasi uji.
 
 ### Rencana Tahap 7
 
-- Mengevaluasi alur RAG pada 30 kueri uji dan kueri di luar katalog (`dataset/queries_luar_katalog.csv`, dikunci sebelum dijalankan): ketepatan jawaban dan sumber, penolakan yang benar, dan penolakan yang keliru.
+- Mengevaluasi `extractive`, `rag`, dan `llm_only` pada 30 kueri uji dan kueri luar katalog (`dataset/queries_luar_katalog.csv`, dikunci sebelum dijalankan): ketepatan judul, penolakan yang benar, penolakan yang keliru, dan waktu respons.
 - Membedah penyebab kegagalan ke dalam kategori (`results/analisis_kegagalan.csv`).
 
 ---
@@ -185,4 +208,4 @@ Wilcoxon pada *reciprocal rank* per kueri dan McNemar exact pada Hit@5 (α = 0,0
 
 - Mengacu pada arahan dosen dan materi praktikum RAG (P10-P11), CineMatch dikembangkan dari pencarian leksikal murni menjadi alur RAG tanpa mengulang komponen yang sudah dibangun.
 - **Tahap 1-5** dipertahankan sebagai komponen **Retrieval** (TF-IDF + cosine similarity, skenario terbaik S3). Pada S3 Hit@5 dan Hit@10 sama (0,7667), sehingga k = 5 dipakai sebagai jumlah sinopsis konteks.
-- **Tahap 6-8** disesuaikan: modul augmentasi dan jawaban ekstraktif beserta aturan penolakan (Tahap 6), evaluasi RAG pada kueri di dalam dan di luar katalog serta analisis kegagalan (Tahap 7), lalu aplikasi Streamlit dan laporan akhir (Tahap 8). Penggunaan LLM bersifat opsional, mengikuti materi praktikum.
+- **Tahap 6-8** disesuaikan: modul augmentasi, jawaban, dan gerbang penolakan (Tahap 6, selesai), evaluasi RAG pada kueri di dalam dan di luar katalog serta analisis kegagalan (Tahap 7), lalu aplikasi Streamlit dan laporan akhir (Tahap 8). Penggunaan LLM (Ollama) bersifat opsional, mengikuti materi praktikum.

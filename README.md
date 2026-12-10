@@ -2,7 +2,7 @@
 
 Repositori ini berisi tahapan riset komputasi dan eksperimen untuk **CineMatch**, sebuah purwarupa sistem **Retrieval-Augmented Generation (RAG)** yang mengidentifikasi judul film berdasarkan deskripsi alur cerita atau potongan ingatan adegan dalam bahasa alami (*tip-of-the-tongue*).
 
-Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieval** memakai penelusuran leksikal berbasis **Vector Space Model (VSM)** dengan pembobotan **TF-IDF** dan **Cosine Similarity** pada sinopsis film. Komponen **Augmentation dan Generation** menyusun jawaban ekstraktif yang terikat pada katalog (kalimat bukti dari sinopsis beserta sumbernya) dan menolak menjawab bila skor kecocokan terlalu rendah. Pembangkitan jawaban dengan LLM bersifat opsional, mengikuti materi praktikum RAG.
+Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieval** memakai penelusuran leksikal berbasis **Vector Space Model (VSM)** dengan pembobotan **TF-IDF** dan **Cosine Similarity** pada sinopsis film. Komponen **Augmentation dan Generation** menyusun jawaban ekstraktif yang terikat pada katalog (kalimat bukti dari sinopsis beserta sumbernya) dan menolak menjawab bila skor kecocokan terlalu rendah. Pembangkitan jawaban dengan LLM bersifat opsional (diuji dengan Ollama `qwen2.5:1.5b`), mengikuti materi praktikum RAG.
 
 > Repositori ini khusus untuk eksperimen dan dokumentasi riset. Kode aplikasi web (Streamlit) berada pada repositori terpisah, `cinematch-streamlit-app`.
 
@@ -15,7 +15,7 @@ Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieva
 | 3 | 30 film target dan 30 kueri uji | ✅ Selesai |
 | 4 | TF-IDF, cosine similarity, dan ranking | ✅ Selesai |
 | 5 | Evaluasi Retrieval S1 sampai S4 (Hit@1/3/5/10 dan MRR) | ✅ Selesai |
-| 6 | Augmentation dan jawaban ekstraktif (`src/rag.py`, aturan penolakan) | ⏳ Belum |
+| 6 | Augmentation, jawaban, dan gerbang penolakan (`src/rag.py`) | ✅ Selesai |
 | 7 | Evaluasi RAG (kueri luar katalog, penolakan) dan analisis kegagalan | ⏳ Belum |
 | 8 | Aplikasi Streamlit (repo produk), ekspor model, dan laporan akhir | ⏳ Belum |
 
@@ -46,12 +46,28 @@ CineMatch menjawab masalah *tip-of-the-tongue* pada pencarian film: pengguna men
 - Kriteria keberhasilan proposal terpenuhi: Hit Rate@5 S4 = 0,7667 (target minimal 0,70).
 - Rincian ada di [weekly_log.md](weekly_log.md) dan `notebooks/04_evaluasi.ipynb`.
 
+## Pipeline RAG (Tahap 6)
+
+Kueri masuk ke mesin retrieval S3 (Top-5), lalu melewati gerbang 3 zona berdasarkan skor Top-1:
+
+| Skor Top-1 | Perlakuan |
+|------------|-----------|
+| < 0,13 | Ditolak otomatis |
+| 0,13 sampai < 0,20 | LLM memilih dari 3 kandidat, lalu diverifikasi 1-lawan-1 |
+| >= 0,20 | LLM memilih dari 3 kandidat, diterima tanpa verifikasi |
+
+- Tiga mode jawaban: `extractive` (tanpa LLM, kalimat bukti dari sinopsis), `rag` (Ollama `qwen2.5:1.5b`), dan `llm_only` (pembanding tanpa retrieval).
+- Ambang ditentukan dari 12 kueri latihan terpisah (`dataset/queries_latihan.csv`), bukan dari kueri uji, lalu dikunci.
+- Kalibrasi pada kueri latihan: 4 dari 6 kueri dalam katalog dijawab tepat dan 6 dari 6 kueri luar katalog ditolak. Waktu respons mode `rag` sekitar 12 detik per kueri, sehingga target 2 detik hanya berlaku untuk jalur tanpa LLM.
+- Evaluasi pada kueri uji dan kueri luar katalog dilakukan di Tahap 7.
+
 ## Keterbatasan
 
 - Subset 500 baris pertama bukan sampel acak, dan hanya ada 30 kueri uji, sehingga hasil tidak digeneralisasi ke seluruh dataset TMDB.
 - Draf kueri uji dibantu AI, sehingga bisa lebih dekat ke gaya sinopsis daripada ingatan manusia.
 - Perbandingan kueri fokus vs berisik hanya deskriptif: panjang kueri ikut berbeda, sehingga efek *noise* dan panjang tidak dapat dipisahkan.
 - Skenario terbaik dipilih dari kueri yang sama dengan evaluasi, sehingga angkanya cenderung sedikit optimistis.
+- Ambang penolakan (0,13 dan 0,20) berasal dari hanya 12 kueri latihan, dan LLM lokal yang dipakai berukuran kecil (`qwen2.5:1.5b`).
 
 ## Dataset
 
@@ -68,17 +84,18 @@ stki-film-retrieval-research/
 ├── dataset/
 │   ├── movies_clean.csv          ✅ 500 sinopsis film (subset TMDB)
 │   ├── queries.csv               ✅ 30 kueri uji dan film targetnya
-│   ├── queries_latihan.csv       ⏳ Kueri latihan untuk menentukan ambang penolakan (Tahap 6)
+│   ├── queries_latihan.csv       ✅ 12 kueri latihan untuk menentukan ambang penolakan
 │   └── queries_luar_katalog.csv  ⏳ Kueri di luar katalog, dikunci sebelum dijalankan (Tahap 7)
 ├── notebooks/
 │   ├── 01_eda.ipynb              ✅ Exploratory Data Analysis
 │   ├── 02_preprocessing.ipynb    ✅ Uji tahapan preprocessing
 │   ├── 03_tfidf_cosine.ipynb     ✅ TF-IDF dan cosine similarity
-│   └── 04_evaluasi.ipynb         ✅ Hit Rate@5, MRR, dan evaluasi S1-S4
+│   ├── 04_evaluasi.ipynb         ✅ Hit Rate@5, MRR, dan evaluasi S1-S4
+│   └── 05_rag_pipeline.ipynb     ✅ Pipeline RAG, gerbang penolakan, dan kalibrasi
 ├── src/
 │   ├── preprocess.py             ✅ Fungsi pembersihan teks
 │   ├── search.py                 ✅ Mesin pencarian TF-IDF & Cosine Similarity
-│   └── rag.py                    ⏳ Augmentation, jawaban ekstraktif, dan penolakan (Tahap 6)
+│   └── rag.py                    ✅ Augmentation, jawaban, dan gerbang penolakan
 ├── models/
 │   ├── tfidf_vectorizer.pkl      ⏳ Vectorizer skenario terbaik (Tahap 8)
 │   └── tfidf_matrix.pkl          ⏳ Matriks dokumen skenario terbaik (Tahap 8)
@@ -88,6 +105,7 @@ stki-film-retrieval-research/
 │   ├── peringkat_mentah.csv                 ✅ Peringkat mentah 30 kueri x 4 skenario
 │   ├── hasil_skenario.csv                   ✅ Ringkasan metrik S1 sampai S4
 │   ├── hit_at_k.csv                         ✅ Hit@1/3/5/10 per skenario
+│   ├── kalibrasi_rag_dev.csv                ✅ Kalibrasi RAG pada 12 kueri latihan
 │   ├── uji_signifikansi.csv                 ✅ Wilcoxon (RR, koreksi Holm) & McNemar (Hit@5)
 │   └── analisis_kegagalan.csv               ⏳ Penyebab kueri gagal (Tahap 7)
 ├── weekly_log.md                 ✅ Catatan progres per tahap
@@ -105,6 +123,8 @@ python -m venv .venv
 pip install -r requirements.txt
 jupyter notebook
 ```
+
+Mode `rag` dan `llm_only` bersifat opsional dan memerlukan Ollama aktif dengan model `qwen2.5:1.5b` (`ollama pull qwen2.5:1.5b`). Tanpa Ollama, sel terkait di notebook 05 dilewati dan mode `extractive` tetap berjalan.
 
 Buka notebook dari folder `notebooks/`. Notebook membaca data lewat path relatif `../dataset/movies_clean.csv`, jadi folder kerjanya harus `notebooks/`.
 
