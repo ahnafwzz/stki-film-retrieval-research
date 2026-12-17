@@ -6,6 +6,8 @@ Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieva
 
 > Repositori ini khusus untuk eksperimen dan dokumentasi riset. Kode aplikasi web (Streamlit) berada pada repositori terpisah, `cinematch-streamlit-app`.
 
+**Penulis:** Ahnaf Fawwaz Arjanta (A11.2024.15835), Teknik Informatika, Universitas Dian Nuswantoro.
+
 ## Status Pengerjaan
 
 | Tahap | Kegiatan | Status |
@@ -16,7 +18,7 @@ Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieva
 | 4 | TF-IDF, cosine similarity, dan ranking | ✅ Selesai |
 | 5 | Evaluasi Retrieval S1 sampai S4 (Hit@1/3/5/10 dan MRR) | ✅ Selesai |
 | 6 | Augmentation, jawaban, dan gerbang penolakan (`src/rag.py`) | ✅ Selesai |
-| 7 | Evaluasi RAG (kueri luar katalog, penolakan) dan analisis kegagalan | ⏳ Belum |
+| 7 | Evaluasi RAG (30 kueri uji + 20 luar katalog), audit grounding, analisis kegagalan, eksplorasi dense/hybrid, simulasi manfaat pengguna, & seleksi fitur | ✅ Selesai |
 | 8 | Aplikasi Streamlit (repo produk), ekspor model, dan laporan akhir | ⏳ Belum |
 
 Rincian per tahap ada di [weekly_log.md](weekly_log.md).
@@ -29,6 +31,7 @@ CineMatch menjawab masalah *tip-of-the-tongue* pada pencarian film: pengguna men
 2. Mengevaluasi sistem dengan **Hit Rate@5** dan **Mean Reciprocal Rank (MRR)** pada 30 kueri uji (15 kueri fokus dan 15 kueri berisik).
 3. Menganalisis batasan model leksikal, khususnya frekuensi kegagalan akibat *vocabulary mismatch*.
 4. Menguji alur RAG (jawaban ekstraktif beserta sumber dan aturan penolakan) pada kueri di dalam maupun di luar katalog.
+5. Mengukur manfaat dari sisi pengguna (proporsi target ditemukan pada percobaan pertama dan jumlah kandidat yang dibuka) serta menguji seleksi fitur pada TF-IDF.
 
 ## Hasil Ringkas (Tahap 5: Evaluasi Retrieval)
 
@@ -59,7 +62,87 @@ Kueri masuk ke mesin retrieval S3 (Top-5), lalu melewati gerbang 3 zona berdasar
 - Tiga mode jawaban: `extractive` (tanpa LLM, kalimat bukti dari sinopsis), `rag` (Ollama `qwen2.5:1.5b`), dan `llm_only` (pembanding tanpa retrieval).
 - Ambang ditentukan dari 12 kueri latihan terpisah (`dataset/queries_latihan.csv`), bukan dari kueri uji, lalu dikunci.
 - Kalibrasi pada kueri latihan: 4 dari 6 kueri dalam katalog dijawab tepat dan 6 dari 6 kueri luar katalog ditolak. Waktu respons mode `rag` sekitar 12 detik per kueri, sehingga target 2 detik hanya berlaku untuk jalur tanpa LLM.
-- Evaluasi pada kueri uji dan kueri luar katalog dilakukan di Tahap 7.
+- Hasil evaluasi pada 30 kueri uji dan 20 kueri luar katalog dirangkum pada bagian Tahap 7 di bawah. Satu perbaikan bug parser `_bersihkan()` di `src/rag.py` dilakukan sebelum eksekusi ulang penuh, tanpa mengubah ambang, *prompt*, maupun logika gerbang (SHA-256 `src/rag.py` final: `21de710d...2ac2`, rincian di [weekly_log.md](weekly_log.md)).
+
+## Hasil Evaluasi RAG & Eksplorasi Dense/Hybrid (Tahap 7)
+
+Evaluasi dilakukan pada **30 kueri uji dalam katalog** (`dataset/queries.csv`: 15 fokus, 15 berisik) dan **20 kueri luar katalog** (`dataset/queries_luar_katalog.csv`: 5 film nyata mudah, 5 film nyata sulit yang film saudaranya ada di katalog, 10 alur fiktif; terverifikasi 0 irisan judul katalog dan 0 salinan 3-gram) menggunakan `qwen2.5:1.5b` (`temperature=0.0`).
+
+| Kondisi | Dalam Katalog Tepat (30) | Ditolak Keliru (30) | Salah Jawab (30) | Luar Katalog Ditolak Benar (20) | Latensi Median (50 kueri) |
+|---------|--------------------------|---------------------|------------------|---------------------------------|---------------------------|
+| `extractive` | 14/30 (46,7%) | 9/30 (30,0%) | 7/30 (23,3%) | 11/20 (55,0%) | 20,91 ms |
+| `rag_gray` (utama) | 6/30 (20,0%) | 23/30 (76,7%) | 1/30 (3,3%) | 18/20 (90,0%) | 10,39 dtk |
+| `llm_only` | 3/30 (10,0%) | 0/30 (0,0%) | 27/30 (90,0%) | 0/20 (0,0%) | 6,05 dtk |
+| `rag_always` (ablasi) | 2/30 (6,7%) | 28/30 (93,3%) | 0/30 (0,0%) | 20/20 (100,0%) | 14,18 dtk |
+| `rag_never` (ablasi) | 13/30 (43,3%) | 9/30 (30,0%) | 8/30 (26,7%) | 11/20 (55,0%) | 6,17 dtk |
+
+- **Trade-off *over-refusal* vs penolakan luar katalog:** `rag_gray` menolak **18/20** kueri luar katalog (mudah 4/5, sulit 4/5, fiktif 10/10) dan mencapai presisi saat menjawab dalam katalog **6/7 (85,7%)**, tetapi menolak keliru **23/30** kueri dalam katalog. Secara mekanisme 9 kasus ditolak gerbang skor `0,13` dan 14 kasus ditolak verifikasi LLM, namun akar masalahnya: 8 berpangkal di retrieval (target di luar Top-3), 6 karena ambang `0,13` terlalu ketat (target peringkat 1 atau 2 dengan skor di bawah ambang), dan 9 karena kegagalan LLM. Dua kueri luar katalog (`OQ02`, `OQ08`) lolos zona tinggi `>= 0,20` tanpa verifikasi. Ablasi `rag_never` menaikkan ketepatan menjadi **13/30** dengan mengorbankan penolakan luar katalog (11/20), sedangkan `llm_only` gagal total pada luar katalog (0/20 ditolak; 0/10 cocok `film_asli`).
+- **Audit Grounding (`rag_gray`, 9 jawaban diterima):** secara otomatis konsistensi `cited_rank` dan kutipan `evidence` ekstraktif sama-sama **9/9 (100%)**, tetapi audit manual penjelasan generatif (satu penilai) hanya meloloskan **2/9 (22,2%)** karena 6/9 mengalami *query-copying hallucination*, 1/9 distorsi terjemahan/terpotong, dan 7/9 tidak mematuhi bahasa Indonesia (6 Inggris, 1 Mandarin).
+- **Analisis Kegagalan (`rag_gray`, 26 kasus gagal):** `(f) kegagalan_llm` **10/26 (38,5%)**, `(g) lainnya` **7/26 (26,9%)** [5 tertolak ambang `0,13` + 2 kebocoran luar katalog `>= 0,20`], `(a) vocabulary_mismatch` **6/26 (23,1%)**, `(e) target_luar_top3` **2/26 (7,7%)**, `(b) sinopsis_pendek_lt20` **1/26 (3,8%)**, sedangkan `(c)` dan `(d)` 0/26.
+- **Latensi:** hanya `extractive` (median 20,91 ms; rata-rata 26,11 ms) yang memenuhi target < 2 detik; `rag_gray` sekitar 497× lebih lambat di CPU lokal.
+
+### Eksperimen Eksploratif Retrieval-Only: TF-IDF vs Dense vs Hybrid
+
+Perbandingan terpisah pada 30 kueri uji menggunakan *dense embedding* lokal `all-minilm` (via Ollama `/api/embed`, tanpa PyTorch). Bagian ini bersifat **eksploratif (*retrieval-only*)** dan tidak dihubungkan ke gerbang 3 zona `src/rag.py` karena ambang `0,13`/`0,20` khusus untuk skala skor TF-IDF.
+
+| Metode | Hit@1 | Hit@3 | Hit@5 | MRR | Hit@5 Fokus / Berisik |
+|--------|-------|-------|-------|-----|-----------------------|
+| TF-IDF (S3) | 19/30 (0,6333) | 22/30 (0,7333) | 23/30 (0,7667) | 0,7017 | 10/15 & 13/15 |
+| Dense (`all-minilm`) | 20/30 (0,6667) | 22/30 (0,7333) | 22/30 (0,7333) | 0,7117 | 10/15 & 12/15 |
+| Hybrid RRF (`k=60`) | 19/30 (0,6333) | **25/30 (0,8333)** | **28/30 (0,9333)** | 0,7426 | 13/15 & 15/15 |
+| Hybrid Linear (`0,5/0,5`) | **21/30 (0,7000)** | 24/30 (0,8000) | 26/30 (0,8667) | **0,7710** | 11/15 & 15/15 |
+
+Pada Hit@5, Hybrid RRF menaikkan 5 kueri dibanding TF-IDF dan tidak menurunkan satu pun, tetapi McNemar exact memberi p = 0,0625 sehingga belum signifikan pada N = 30 (Hybrid Linear: 3 naik, 0 turun, p = 0,25; Dense: 4 naik, 5 turun, p = 1,0).
+
+Rincian lengkap ada di [weekly_log.md](weekly_log.md) dan `notebooks/06_evaluasi_rag.ipynb`.
+
+## Analisis Lanjutan: Manfaat Pengguna dan Seleksi Fitur (Tahap 7)
+
+Dikerjakan di `notebooks/07_analisis_lanjutan.ipynb` tanpa mengubah `src/` dan tanpa Ollama.
+
+**Simulasi manfaat pengguna (30 kueri uji).** Pengguna diasumsikan membaca daftar dari atas dan berhenti saat menemukan judul target, paling banyak sampai kandidat ke-5. Angka dalam kurung siku adalah interval Wilson 95%.
+
+| Metode | Percobaan pertama | Dalam Top-5 | Target di posisi 2-5 | Tidak ditemukan | Kandidat dibuka (jika ditemukan) |
+|--------|-------------------|-------------|----------------------|-----------------|----------------------------------|
+| TF-IDF (S3) | 19/30 (63,3%) [46-78%] | 23/30 (76,7%) [59-88%] | 4 | 7 | 1,26 |
+| Dense (`all-minilm`) | 20/30 (66,7%) [49-81%] | 22/30 (73,3%) [56-86%] | 2 | 8 | 1,14 |
+| Hybrid RRF (`k=60`) | 19/30 (63,3%) [46-78%] | 28/30 (93,3%) [79-98%] | 9 | 2 | 1,71 |
+| Hybrid Linear (`0,5/0,5`) | 21/30 (70,0%) [52-83%] | 26/30 (86,7%) [70-95%] | 5 | 4 | 1,42 |
+
+- Pada Hybrid RRF seluruh tambahan keberhasilan (+5) berasal dari posisi 2 sampai 5, bukan posisi pertama; Hybrid Linear menaikkan posisi pertama (+2) dan posisi 2 sampai 5 (+1). Pada kedua varian, 5 sampai 9 target hanya muncul di posisi 2 sampai 5, jadi nilai produk ada pada menampilkan beberapa kandidat yang bisa dibandingkan pengguna.
+- Pada 3 dari 5 kueri film saudara (`nyata_sulit`), mode `extractive` menjawab film saudara atau film lain (*Avatar*, *Frozen*, *Land of the Lost*), sehingga petunjuk pembeda seperti tahun rilis dan ringkasan alur diperlukan.
+- Angka ini batas atas karena pengguna diasumsikan langsung mengenali judul target; pengukuran sebenarnya lewat uji pengguna pada Tahap 8.
+
+**Seleksi fitur pada TF-IDF S3 (30 kueri uji).**
+
+| Konfigurasi | Jumlah fitur | Hit@1 | Hit@5 | MRR |
+|-------------|--------------|-------|-------|-----|
+| baseline (`min_df=1`) | 5.988 | 19 | 23 | 0,7017 |
+| `min_df=2` | 2.323 | 13 | 20 | 0,5561 |
+| `min_df=3` | 1.326 | 10 | 17 | 0,4591 |
+| `max_df=0.5` / `0.2` | 5.988 | 19 | 23 | 0,7017 |
+| `max_df=0.1` | 5.983 | 19 | 23 | 0,6935 |
+| `max_df=0.05` | 5.950 | 18 | 23 | 0,6737 |
+| `max_df=0.02` | 5.789 | 19 | 21 | 0,6599 |
+| pembanding: `sublinear_tf` | 5.988 | 19 | 23 | 0,7055 |
+| pembanding: bigram (1,2) | 20.756 | 18 | 22 | 0,6662 |
+
+- Memangkas kata langka merugikan karena kata yang jarang muncul justru pembeda film (IDF tinggi). Membuang kata umum tidak membantu karena stopword sudah dibuang di S3. Tidak ada konfigurasi yang mengungguli baseline, jadi S3 dengan `min_df=1` dipertahankan.
+
+## Tindak Lanjut Catatan Dosen atas Proposal Awal
+
+| Catatan | Tindak lanjut | Status |
+|---------|---------------|--------|
+| Kekurangan produk: satu deskripsi bisa cocok dengan beberapa film, pengguna perlu petunjuk pembeda | Sistem sudah menampilkan Top-5 dengan skor, kata cocok, dan kalimat bukti. Analisis Tahap 7 menunjukkan target sering ada di posisi 2-5 dan film saudara mudah tertukar. | Sebagian; tahun rilis dan ringkasan alur ditampilkan di produk Tahap 8 |
+| Kekurangan riset: 500 baris pertama dan kueri dari satu penyusun | Tetap dicatat sebagai keterbatasan. Ditambahkan 20 kueri luar katalog, interval kepercayaan Wilson, dan uji signifikansi untuk membaca angka secara hati-hati. | Dicatat; kueri dari peserta lain lewat uji pengguna Tahap 8 |
+| Saran penerapan: uji dengan peserta selain penyusun kueri, tampilkan beberapa kandidat beserta tahun dan ringkasan alur | Direncanakan pada produk dan uji pengguna Tahap 8. | Rencana Tahap 8 |
+| Cara mengukur manfaat: proporsi pengguna yang mengenali judul pada percobaan pertama dan jumlah kandidat yang dibuka | Disimulasikan pada `notebooks/07_analisis_lanjutan.ipynb` (batas atas). Pengukuran sebenarnya memakai peserta nyata pada Tahap 8. | Simulasi selesai; uji pengguna Tahap 8 |
+
+## Rencana Produk (Tahap 8)
+
+- Aplikasi Streamlit menampilkan beberapa kandidat (Top-5) beserta tahun rilis, ringkasan alur, skor, dan kata yang cocok. Tahun rilis diambil dari kolom `release_date` pada `tmdb_5000_movies.csv` ke berkas metadata terpisah, sehingga `dataset/movies_clean.csv` yang terkunci SHA-256 tidak berubah.
+- Uji pengguna dengan peserta yang berbeda dari penyusun kueri: ukur proporsi peserta yang mengenali judul sasaran pada percobaan pertama dan jumlah kandidat yang mereka buka. Kueri dari peserta juga menjadi data baru untuk memvalidasi Hybrid vs TF-IDF.
+- Ekspor model skenario terbaik dan laporan akhir.
 
 ## Keterbatasan
 
@@ -68,6 +151,12 @@ Kueri masuk ke mesin retrieval S3 (Top-5), lalu melewati gerbang 3 zona berdasar
 - Perbandingan kueri fokus vs berisik hanya deskriptif: panjang kueri ikut berbeda, sehingga efek *noise* dan panjang tidak dapat dipisahkan.
 - Skenario terbaik dipilih dari kueri yang sama dengan evaluasi, sehingga angkanya cenderung sedikit optimistis.
 - Ambang penolakan (0,13 dan 0,20) berasal dari hanya 12 kueri latihan, dan LLM lokal yang dipakai berukuran kecil (`qwen2.5:1.5b`).
+- Audit manual *grounding* (9 jawaban) dan pelabelan kegagalan (26 kasus) dilakukan oleh satu penilai tanpa uji kesepakatan antarpenilai.
+- Jumlah kueri luar katalog relatif kecil (20 kueri: 5 nyata mudah, 5 nyata sulit, 10 fiktif), sehingga persentase perlu dibaca bersama jumlah kasusnya.
+- Simulasi manfaat mengasumsikan pengguna selalu mengenali judul target begitu melihatnya (batas atas), dan belum ada uji dengan pengguna nyata.
+- Perbandingan *dense* (`all-minilm`) dan *hybrid* bersifat eksploratif: angkanya dilihat pada 30 kueri yang sama, pada tahap *retrieval-only*, dan belum dikalibrasi ulang ke gerbang penolakan RAG.
+- `src/rag.py` pada Tahap 7 berbeda dari tag `tahap-6` hanya pada perbaikan bug parser (bukan ambang, *prompt*, atau logika gerbang), sehingga SHA-256-nya berubah.
+- Latensi diukur pada satu mesin (CPU lokal) dan sangat bergantung pada ukuran model dan pemanasan.
 
 ## Dataset
 
@@ -85,13 +174,15 @@ stki-film-retrieval-research/
 │   ├── movies_clean.csv          ✅ 500 sinopsis film (subset TMDB)
 │   ├── queries.csv               ✅ 30 kueri uji dan film targetnya
 │   ├── queries_latihan.csv       ✅ 12 kueri latihan untuk menentukan ambang penolakan
-│   └── queries_luar_katalog.csv  ⏳ Kueri di luar katalog, dikunci sebelum dijalankan (Tahap 7)
+│   └── queries_luar_katalog.csv  ✅ 20 kueri luar katalog (dikunci SHA-256 sebelum evaluasi)
 ├── notebooks/
-│   ├── 01_eda.ipynb              ✅ Exploratory Data Analysis
-│   ├── 02_preprocessing.ipynb    ✅ Uji tahapan preprocessing
-│   ├── 03_tfidf_cosine.ipynb     ✅ TF-IDF dan cosine similarity
-│   ├── 04_evaluasi.ipynb         ✅ Hit Rate@5, MRR, dan evaluasi S1-S4
-│   └── 05_rag_pipeline.ipynb     ✅ Pipeline RAG, gerbang penolakan, dan kalibrasi
+│   ├── 01_eda.ipynb               ✅ Exploratory Data Analysis
+│   ├── 02_preprocessing.ipynb     ✅ Uji tahapan preprocessing
+│   ├── 03_tfidf_cosine.ipynb      ✅ TF-IDF dan cosine similarity
+│   ├── 04_evaluasi.ipynb          ✅ Hit Rate@5, MRR, dan evaluasi S1-S4
+│   ├── 05_rag_pipeline.ipynb      ✅ Pipeline RAG, gerbang penolakan, kalibrasi, & uji regresi parser
+│   ├── 06_evaluasi_rag.ipynb      ✅ Evaluasi resmi RAG, luar katalog, kegagalan, & eksplorasi dense/hybrid
+│   └── 07_analisis_lanjutan.ipynb ✅ Simulasi manfaat pengguna & seleksi fitur TF-IDF
 ├── src/
 │   ├── preprocess.py             ✅ Fungsi pembersihan teks
 │   ├── search.py                 ✅ Mesin pencarian TF-IDF & Cosine Similarity
@@ -107,7 +198,19 @@ stki-film-retrieval-research/
 │   ├── hit_at_k.csv                         ✅ Hit@1/3/5/10 per skenario
 │   ├── kalibrasi_rag_dev.csv                ✅ Kalibrasi RAG pada 12 kueri latihan
 │   ├── uji_signifikansi.csv                 ✅ Wilcoxon (RR, koreksi Holm) & McNemar (Hit@5)
-│   └── analisis_kegagalan.csv               ⏳ Penyebab kueri gagal (Tahap 7)
+│   ├── analisis_kegagalan.csv               ✅ Kategorisasi 26 kasus gagal rag_gray (a-g + bukti)
+│   ├── audit_grounding_manual.csv           ✅ Audit grounding otomatis & manual (9 jawaban rag_gray)
+│   ├── eval_metadata_tahap7.json            ✅ Metadata lingkungan, versi Ollama, & SHA-256 Tahap 7
+│   ├── eval_tahap7_dalam_katalog.csv        ✅ Hasil per kueri (30 kueri x 5 kondisi)
+│   ├── eval_tahap7_luar_katalog.csv         ✅ Hasil per kueri luar katalog (20 kueri x 5 kondisi)
+│   ├── ringkasan_evaluasi_dalam_katalog.csv ✅ Rekap metrik 30 kueri dalam katalog
+│   ├── ringkasan_evaluasi_luar_katalog.csv  ✅ Rekap metrik 20 kueri luar katalog
+│   ├── ringkasan_latensi_rag.csv            ✅ Median & rata-rata latensi (50 kueri/kondisi)
+│   ├── eksplorasi_dense_hybrid.csv          ✅ Ringkasan eksploratif TF-IDF vs Dense vs Hybrid
+│   ├── eksplorasi_dense_hybrid_detail.csv   ✅ Peringkat per kueri eksploratif TF-IDF vs Dense vs Hybrid
+│   ├── cache_embed_all_minilm.npz           ✅ Cache embedding all-minilm (500 sinopsis + 30 kueri) agar tidak perlu hitung ulang
+│   ├── simulasi_manfaat.csv                 ✅ Simulasi percobaan pertama & kandidat dibuka (TF-IDF, Dense, Hybrid)
+│   └── seleksi_fitur_tfidf.csv              ✅ Ablasi seleksi fitur (min_df, max_df) pada TF-IDF S3
 ├── weekly_log.md                 ✅ Catatan progres per tahap
 ├── requirements.txt              ✅ Dependensi
 ├── .gitignore                    ✅
@@ -124,9 +227,11 @@ pip install -r requirements.txt
 jupyter notebook
 ```
 
-Mode `rag` dan `llm_only` bersifat opsional dan memerlukan Ollama aktif dengan model `qwen2.5:1.5b` (`ollama pull qwen2.5:1.5b`). Tanpa Ollama, sel terkait di notebook 05 dilewati dan mode `extractive` tetap berjalan.
+Mode `rag` dan `llm_only` bersifat opsional dan memerlukan Ollama aktif dengan model `qwen2.5:1.5b` (`ollama pull qwen2.5:1.5b`). Untuk eksperimen eksploratif *dense/hybrid* di Bagian 7–8 `notebooks/06_evaluasi_rag.ipynb`, unduh juga model embedding `all-minilm` (`ollama pull all-minilm`). Tanpa Ollama, mode `extractive` tetap berjalan penuh.
 
 Buka notebook dari folder `notebooks/`. Notebook membaca data lewat path relatif `../dataset/movies_clean.csv`, jadi folder kerjanya harus `notebooks/`.
+
+Eksperimen Tahap 7 dijalankan pada Python 3.15.0b4, Windows 11, dan Ollama 0.40.22 (`results/eval_metadata_tahap7.json`). Notebook `06_evaluasi_rag.ipynb` bersifat *resume*: kueri yang sudah ada di `results/eval_tahap7_*.csv` dilewati, sehingga menjalankannya ulang tidak memanggil LLM lagi. Untuk eksekusi ulang penuh, hapus berkas `eval_tahap7_*.csv` lebih dulu (angka LLM dapat sedikit berbeda antar mesin dan versi Ollama, dan latensi pasti berbeda). Perhatikan bahwa Bagian 1 menimpa `eval_metadata_tahap7.json` dengan commit dan tag yang aktif saat itu. Notebook `07_analisis_lanjutan.ipynb` tidak membutuhkan Ollama.
 
 ## Landasan Riset
 

@@ -119,7 +119,7 @@ def call_ollama(
 
 
 def _bersihkan(teks):
-    return re.sub(r"[*_`]", "", teks)
+    return re.sub(r"[*`]|(?<!\w)_|_(?!\w)", "", teks)
 
 
 def _parse_select_response(raw_text, candidates):
@@ -153,8 +153,10 @@ def _parse_verify_response(raw_text):
     m_rea = re.search(r"REASON_ID:\s*(.+)", clean, flags=re.IGNORECASE | re.DOTALL)
 
     verdict = m_ver.group(1).upper() if m_ver else "DIFFERENT"
-    alasan = m_rea.group(1).strip() if m_rea else "Alur cerita tidak sesuai dengan sinopsis kandidat."
-    return verdict in ("SAME", "SAMA"), alasan
+    sama = verdict in ("SAME", "SAMA")
+    default_alasan = "" if sama else "Alur cerita tidak sesuai dengan sinopsis kandidat."
+    alasan = m_rea.group(1).strip() if m_rea else default_alasan
+    return sama, alasan
 
 
 def _parse_llm_only_response(raw_text):

@@ -1,0 +1,6 @@
+cond_id,N,retrieval_median_ms,retrieval_mean_ms,llm_median_ms,llm_mean_ms,total_median_ms,total_mean_ms,llm_calls_total
+extractive,50,20.88,25.97,0.0,0.0,20.91,26.11,0
+rag_gray,50,21.96,23.76,10364.86,10976.77,10388.05,11000.76,52
+llm_only,50,0.0,0.0,6046.2,6367.03,6046.31,6367.19,50
+rag_always,50,20.17,22.9,14166.26,10147.15,14184.73,10170.24,60
+rag_never,50,18.02,19.67,6151.17,5540.23,6170.3,5560.69,30

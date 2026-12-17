@@ -1,0 +1,5 @@
+metode,ditemukan_percobaan_pertama,ditemukan_dalam_top5,target_di_posisi_2_sampai_5,tidak_ditemukan_top5,kandidat_dibuka_jika_ditemukan,kandidat_dibuka_semua_kueri
+TF-IDF (S3),19/30 (63.3%) [46-78%],23/30 (76.7%) [59-88%],4,7,1.26,2.13
+Dense (all-minilm),20/30 (66.7%) [49-81%],22/30 (73.3%) [56-86%],2,8,1.14,2.17
+Hybrid RRF (k=60),19/30 (63.3%) [46-78%],28/30 (93.3%) [79-98%],9,2,1.71,1.93
+Hybrid Linear (0.5/0.5),21/30 (70.0%) [52-83%],26/30 (86.7%) [70-95%],5,4,1.42,1.9

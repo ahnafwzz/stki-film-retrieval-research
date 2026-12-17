@@ -1,0 +1,121 @@
+metode,query_id,tipe,target_title,rank,top1_title,top1_score
+TF-IDF (S3),1,berisik,You Don't Mess with the Zohan,31,Bolt,0.14
+TF-IDF (S3),2,berisik,Evan Almighty,1,Evan Almighty,0.1065
+TF-IDF (S3),3,berisik,Rio,1,Rio,0.2616
+TF-IDF (S3),4,berisik,Fun with Dick and Jane,1,Fun with Dick and Jane,0.1204
+TF-IDF (S3),5,fokus,Poseidon,1,Poseidon,0.2067
+TF-IDF (S3),6,fokus,Tower Heist,1,Tower Heist,0.235
+TF-IDF (S3),7,berisik,The Devil's Own,2,The Departed,0.1651
+TF-IDF (S3),8,berisik,Frozen,1,Frozen,0.1788
+TF-IDF (S3),9,fokus,Iron Man,1,Iron Man,0.2182
+TF-IDF (S3),10,fokus,Flubber,1,Flubber,0.2879
+TF-IDF (S3),11,fokus,Batman v Superman: Dawn of Justice,1,Batman v Superman: Dawn of Justice,0.1786
+TF-IDF (S3),12,berisik,Dinosaur,1,Dinosaur,0.3046
+TF-IDF (S3),13,fokus,Arthur Christmas,2,Real Steel,0.1167
+TF-IDF (S3),14,fokus,47 Ronin,1,47 Ronin,0.1911
+TF-IDF (S3),15,fokus,The Saint,1,The Saint,0.1604
+TF-IDF (S3),16,berisik,Ocean's Eleven,1,Ocean's Eleven,0.1707
+TF-IDF (S3),17,fokus,Journey 2: The Mysterious Island,12,Six Days Seven Nights,0.1361
+TF-IDF (S3),18,fokus,Spider-Man 2,493,K-19: The Widowmaker,0.1202
+TF-IDF (S3),19,berisik,Gangs of New York,1,Gangs of New York,0.124
+TF-IDF (S3),20,fokus,Collateral Damage,2,Terminator Genisys,0.1579
+TF-IDF (S3),21,berisik,A Sound of Thunder,16,Men in Black 3,0.1161
+TF-IDF (S3),22,berisik,Pompeii,1,Pompeii,0.1978
+TF-IDF (S3),23,berisik,Public Enemies,1,Public Enemies,0.1274
+TF-IDF (S3),24,berisik,Sherlock Holmes,1,Sherlock Holmes,0.1629
+TF-IDF (S3),25,berisik,G.I. Joe: The Rise of Cobra,1,G.I. Joe: The Rise of Cobra,0.1186
+TF-IDF (S3),26,fokus,Lost in Space,1,Lost in Space,0.1433
+TF-IDF (S3),27,fokus,Red Dragon,22,Mission: Impossible III,0.1375
+TF-IDF (S3),28,fokus,How the Grinch Stole Christmas,21,Mulan,0.0932
+TF-IDF (S3),29,berisik,X-Men: First Class,4,Flubber,0.1504
+TF-IDF (S3),30,fokus,Jurassic Park III,35,Six Days Seven Nights,0.1818
+Dense (all-minilm),1,berisik,You Don't Mess with the Zohan,1,You Don't Mess with the Zohan,0.4384
+Dense (all-minilm),2,berisik,Evan Almighty,1,Evan Almighty,0.4414
+Dense (all-minilm),3,berisik,Rio,1,Rio,0.6428
+Dense (all-minilm),4,berisik,Fun with Dick and Jane,1,Fun with Dick and Jane,0.5619
+Dense (all-minilm),5,fokus,Poseidon,1,Poseidon,0.5111
+Dense (all-minilm),6,fokus,Tower Heist,1,Tower Heist,0.6962
+Dense (all-minilm),7,berisik,The Devil's Own,41,The Departed,0.4826
+Dense (all-minilm),8,berisik,Frozen,1,Frozen,0.5574
+Dense (all-minilm),9,fokus,Iron Man,1,Iron Man,0.6189
+Dense (all-minilm),10,fokus,Flubber,1,Flubber,0.4732
+Dense (all-minilm),11,fokus,Batman v Superman: Dawn of Justice,12,Watchmen,0.5222
+Dense (all-minilm),12,berisik,Dinosaur,1,Dinosaur,0.5928
+Dense (all-minilm),13,fokus,Arthur Christmas,1,Arthur Christmas,0.5422
+Dense (all-minilm),14,fokus,47 Ronin,1,47 Ronin,0.4578
+Dense (all-minilm),15,fokus,The Saint,1,The Saint,0.5681
+Dense (all-minilm),16,berisik,Ocean's Eleven,1,Ocean's Eleven,0.4486
+Dense (all-minilm),17,fokus,Journey 2: The Mysterious Island,10,Atlantis: The Lost Empire,0.4526
+Dense (all-minilm),18,fokus,Spider-Man 2,129,Gravity,0.4028
+Dense (all-minilm),19,berisik,Gangs of New York,1,Gangs of New York,0.5078
+Dense (all-minilm),20,fokus,Collateral Damage,1,Collateral Damage,0.5034
+Dense (all-minilm),21,berisik,A Sound of Thunder,2,Starship Troopers,0.4454
+Dense (all-minilm),22,berisik,Pompeii,1,Pompeii,0.4894
+Dense (all-minilm),23,berisik,Public Enemies,1,Public Enemies,0.4791
+Dense (all-minilm),24,berisik,Sherlock Holmes,1,Sherlock Holmes,0.4894
+Dense (all-minilm),25,berisik,G.I. Joe: The Rise of Cobra,22,Lethal Weapon 4,0.4109
+Dense (all-minilm),26,fokus,Lost in Space,9,Interstellar,0.5075
+Dense (all-minilm),27,fokus,Red Dragon,9,The Da Vinci Code,0.4365
+Dense (all-minilm),28,fokus,How the Grinch Stole Christmas,1,How the Grinch Stole Christmas,0.52
+Dense (all-minilm),29,berisik,X-Men: First Class,29,Safe House,0.4793
+Dense (all-minilm),30,fokus,Jurassic Park III,3,Dinosaur,0.439
+Hybrid RRF (k=60),1,berisik,You Don't Mess with the Zohan,4,Bolt,0.0307
+Hybrid RRF (k=60),2,berisik,Evan Almighty,1,Evan Almighty,0.0328
+Hybrid RRF (k=60),3,berisik,Rio,1,Rio,0.0328
+Hybrid RRF (k=60),4,berisik,Fun with Dick and Jane,1,Fun with Dick and Jane,0.0328
+Hybrid RRF (k=60),5,fokus,Poseidon,1,Poseidon,0.0328
+Hybrid RRF (k=60),6,fokus,Tower Heist,1,Tower Heist,0.0328
+Hybrid RRF (k=60),7,berisik,The Devil's Own,5,The Departed,0.0328
+Hybrid RRF (k=60),8,berisik,Frozen,1,Frozen,0.0328
+Hybrid RRF (k=60),9,fokus,Iron Man,1,Iron Man,0.0328
+Hybrid RRF (k=60),10,fokus,Flubber,1,Flubber,0.0328
+Hybrid RRF (k=60),11,fokus,Batman v Superman: Dawn of Justice,3,Watchmen,0.032
+Hybrid RRF (k=60),12,berisik,Dinosaur,1,Dinosaur,0.0328
+Hybrid RRF (k=60),13,fokus,Arthur Christmas,1,Arthur Christmas,0.0325
+Hybrid RRF (k=60),14,fokus,47 Ronin,1,47 Ronin,0.0328
+Hybrid RRF (k=60),15,fokus,The Saint,1,The Saint,0.0328
+Hybrid RRF (k=60),16,berisik,Ocean's Eleven,1,Ocean's Eleven,0.0328
+Hybrid RRF (k=60),17,fokus,Journey 2: The Mysterious Island,5,Atlantis: The Lost Empire,0.0325
+Hybrid RRF (k=60),18,fokus,Spider-Man 2,257,Man of Steel,0.0318
+Hybrid RRF (k=60),19,berisik,Gangs of New York,1,Gangs of New York,0.0328
+Hybrid RRF (k=60),20,fokus,Collateral Damage,1,Collateral Damage,0.0325
+Hybrid RRF (k=60),21,berisik,A Sound of Thunder,2,Shin Godzilla,0.0308
+Hybrid RRF (k=60),22,berisik,Pompeii,1,Pompeii,0.0328
+Hybrid RRF (k=60),23,berisik,Public Enemies,1,Public Enemies,0.0328
+Hybrid RRF (k=60),24,berisik,Sherlock Holmes,1,Sherlock Holmes,0.0328
+Hybrid RRF (k=60),25,berisik,G.I. Joe: The Rise of Cobra,2,Mission: Impossible - Rogue Nation,0.029
+Hybrid RRF (k=60),26,fokus,Lost in Space,3,Star Trek Beyond,0.032
+Hybrid RRF (k=60),27,fokus,Red Dragon,3,Zodiac,0.032
+Hybrid RRF (k=60),28,fokus,How the Grinch Stole Christmas,1,How the Grinch Stole Christmas,0.0287
+Hybrid RRF (k=60),29,berisik,X-Men: First Class,2,X2,0.0288
+Hybrid RRF (k=60),30,fokus,Jurassic Park III,8,The Croods,0.0299
+Hybrid Linear (0.5/0.5),1,berisik,You Don't Mess with the Zohan,4,Bolt,0.9179
+Hybrid Linear (0.5/0.5),2,berisik,Evan Almighty,1,Evan Almighty,1.0
+Hybrid Linear (0.5/0.5),3,berisik,Rio,1,Rio,1.0
+Hybrid Linear (0.5/0.5),4,berisik,Fun with Dick and Jane,1,Fun with Dick and Jane,1.0
+Hybrid Linear (0.5/0.5),5,fokus,Poseidon,1,Poseidon,1.0
+Hybrid Linear (0.5/0.5),6,fokus,Tower Heist,1,Tower Heist,1.0
+Hybrid Linear (0.5/0.5),7,berisik,The Devil's Own,2,The Departed,1.0
+Hybrid Linear (0.5/0.5),8,berisik,Frozen,1,Frozen,1.0
+Hybrid Linear (0.5/0.5),9,fokus,Iron Man,1,Iron Man,1.0
+Hybrid Linear (0.5/0.5),10,fokus,Flubber,1,Flubber,1.0
+Hybrid Linear (0.5/0.5),11,fokus,Batman v Superman: Dawn of Justice,1,Batman v Superman: Dawn of Justice,0.9164
+Hybrid Linear (0.5/0.5),12,berisik,Dinosaur,1,Dinosaur,1.0
+Hybrid Linear (0.5/0.5),13,fokus,Arthur Christmas,1,Arthur Christmas,0.956
+Hybrid Linear (0.5/0.5),14,fokus,47 Ronin,1,47 Ronin,1.0
+Hybrid Linear (0.5/0.5),15,fokus,The Saint,1,The Saint,1.0
+Hybrid Linear (0.5/0.5),16,berisik,Ocean's Eleven,1,Ocean's Eleven,1.0
+Hybrid Linear (0.5/0.5),17,fokus,Journey 2: The Mysterious Island,8,Atlantis: The Lost Empire,0.8712
+Hybrid Linear (0.5/0.5),18,fokus,Spider-Man 2,212,Spider-Man,0.9437
+Hybrid Linear (0.5/0.5),19,berisik,Gangs of New York,1,Gangs of New York,1.0
+Hybrid Linear (0.5/0.5),20,fokus,Collateral Damage,1,Collateral Damage,0.9291
+Hybrid Linear (0.5/0.5),21,berisik,A Sound of Thunder,5,Men in Black 3,0.789
+Hybrid Linear (0.5/0.5),22,berisik,Pompeii,1,Pompeii,1.0
+Hybrid Linear (0.5/0.5),23,berisik,Public Enemies,1,Public Enemies,1.0
+Hybrid Linear (0.5/0.5),24,berisik,Sherlock Holmes,1,Sherlock Holmes,1.0
+Hybrid Linear (0.5/0.5),25,berisik,G.I. Joe: The Rise of Cobra,1,G.I. Joe: The Rise of Cobra,0.9207
+Hybrid Linear (0.5/0.5),26,fokus,Lost in Space,1,Lost in Space,0.9013
+Hybrid Linear (0.5/0.5),27,fokus,Red Dragon,8,Mission: Impossible III,0.8029
+Hybrid Linear (0.5/0.5),28,fokus,How the Grinch Stole Christmas,2,Mulan,0.7975
+Hybrid Linear (0.5/0.5),29,berisik,X-Men: First Class,3,Flubber,0.7669
+Hybrid Linear (0.5/0.5),30,fokus,Jurassic Park III,11,Six Days Seven Nights,0.8926

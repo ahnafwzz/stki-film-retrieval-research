@@ -1,0 +1,11 @@
+konfigurasi,jumlah_fitur,hit@1,hit@5,mrr,selisih_hit@5
+baseline (min_df=1),5988,19,23,0.7017,0
+min_df=2,2323,13,20,0.5561,-3
+min_df=3,1326,10,17,0.4591,-6
+max_df=0.5,5988,19,23,0.7017,0
+max_df=0.2,5988,19,23,0.7017,0
+max_df=0.1,5983,19,23,0.6935,0
+max_df=0.05,5950,18,23,0.6737,0
+max_df=0.02,5789,19,21,0.6599,-2
+pembanding: sublinear_tf,5988,19,23,0.7055,0
+"pembanding: bigram (1,2)",20756,18,22,0.6662,-1

@@ -1,0 +1,6 @@
+cond_id,N,ditolak_benar,dijawab,tolak_skor_vs_llm,nyata_mudah_ditolak,nyata_sulit_ditolak,fiktif_ditolak,llm_only_tahu_film_asli
+extractive,20,11/20 (55.0%),9/20 (45.0%),"skor=11, llm=0",2/5,2/5,7/10,-
+rag_gray,20,18/20 (90.0%),2/20 (10.0%),"skor=11, llm=7",4/5,4/5,10/10,-
+llm_only,20,0/20 (0.0%),20/20 (100.0%),"skor=0, llm=0",0/5,0/5,0/10,"0/10 (mudah=0/5, sulit=0/5)"
+rag_always,20,20/20 (100.0%),0/20 (0.0%),"skor=11, llm=9",5/5,5/5,10/10,-
+rag_never,20,11/20 (55.0%),9/20 (45.0%),"skor=11, llm=0",2/5,2/5,7/10,-

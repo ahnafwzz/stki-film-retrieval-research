@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-12-14 16:30:35",
+  "python_version": "3.15.0b4",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "ollama_version": "ollama version is 0.40.22",
+  "git_commit": "afec026",
+  "git_tag": "tahap-6",
+  "sha256": {
+    "movies_clean.csv": "232eb2b7b084596333dc8d8a5a12d6aa647aa7e311110c1f7007f8fb47079b93",
+    "queries.csv": "9f7e2a34050c46c5f89fefba129333bc6687e07da5efa261a4aaf02112b5d8f9",
+    "queries_luar_katalog.csv": "6e2b882c3829de344f710634ae33c119ccfdfdea8cd27f9d0601cafc23739ad5",
+    "src/rag.py": "21de710d64b0bcb8b5a9cc9fada9ef4875fd2f99000b9ff6fc2f990a6b8d2ac2"
+  }
+}
