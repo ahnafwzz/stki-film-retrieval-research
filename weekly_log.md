@@ -13,7 +13,8 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 | 5 | Evaluasi Retrieval S1 sampai S4 (Hit@1/3/5/10 dan MRR) | 3 Des 2026 | Selesai ✅ |
 | 6 | Augmentation, jawaban, dan gerbang penolakan (`src/rag.py`) | 10 Des 2026 | Selesai ✅ |
 | 7 | Evaluasi RAG (30 kueri uji + 20 luar katalog), audit *grounding*, analisis kegagalan, eksplorasi dense/hybrid, simulasi manfaat pengguna, dan seleksi fitur | 17 Des 2026 | Selesai ✅ |
-| 8 | Aplikasi Streamlit (repo produk), ekspor model, dan laporan akhir | - | Belum |
+| 8 | Ekspor model dan penyempurnaan berdasarkan catatan dosen | 24 Des 2026 | Selesai ✅ |
+| 9 | Pengembangan pribadi aplikasi Streamlit (deploy dan perbaikan tampilan) | Belum ditentukan | Direncanakan 🗓️ |
 
 ---
 
@@ -356,14 +357,46 @@ McNemar exact pada Hit@5 terhadap TF-IDF: Hybrid RRF 5 naik dan 0 turun (p = 0,0
 
 ---
 
+## Tahap 8: Ekspor Model dan Penyempurnaan Berdasarkan Catatan Dosen
+
+**Tanggal:** 24 Desember 2026  
+**Target:** Mengekspor model skenario terbaik dan menyempurnakan hasil tahap sebelumnya berdasarkan catatan dosen atas proposal awal.  
+**Status:** Selesai ✅
+
+### Rincian Pekerjaan
+
+1. **Ekspor model (`src/ekspor_model.py`):** Skenario S3 dilatih pada 500 sinopsis lalu disimpan ke `models/tfidf_vectorizer.pkl` dan `models/tfidf_matrix.pkl` (5.988 fitur, matriks 500 x 5.988). Skrip memuat ulang berkas hasil ekspor dan memastikan Hit@5 = 23/30 dan MRR = 0,7017, sama dengan evaluasi Tahap 5. Berkas dibuat dengan scikit-learn 1.9.1.
+2. **Metadata tahun rilis (`src/buat_metadata.py`):** Tahun diambil dari kolom `release_date` pada `tmdb_5000_movies.csv` ke `dataset/movies_meta.csv` (`title`, `tahun`). 500 judul cocok seluruhnya, tanpa tahun kosong, rentang 1979 sampai 2016. `dataset/movies_clean.csv` yang terkunci SHA-256 tidak diubah.
+3. **Pembaruan tindak lanjut catatan dosen:** Status tiap catatan pada README dan weekly log disesuaikan dengan kondisi terbaru (lihat tabel di bawah).
+
+### Perubahan dari Rencana
+
+- Rencana awal Tahap 8 (pada catatan Tahap 7) memuat aplikasi Streamlit, uji pengguna, ekspor model, dan laporan akhir. Cakupan Tahap 8 dipersempit menjadi ekspor model dan penyempurnaan saja.
+- Aplikasi produk tugas akhir dikerjakan terpisah di repositori produk [telisik-ir](https://github.com/ahnafwzz/telisik-ir), bukan sebagai tahap pada repositori riset ini. Uji pengguna dengan peserta nyata belum dilakukan dan menjadi saran pengembangan.
+
+---
+
+## Tahap 9: Pengembangan Pribadi Aplikasi Streamlit (Deploy dan Perbaikan Tampilan)
+
+**Target:** Membuat aplikasi Streamlit pribadi bisa dibuka lewat tautan publik dan lebih nyaman dipakai. Aplikasi ini terpisah dari aplikasi produk tugas akhir pada repositori `telisik-ir`.  
+**Status:** Direncanakan 🗓️
+
+### Rencana Pekerjaan
+
+- Deploy aplikasi ke Streamlit Community Cloud.
+- Merapikan tampilan hasil pencarian.
+- Menambah filter tahun rilis kalau sempat.
+
+---
+
 ## Catatan Dosen atas Proposal Awal dan Tindak Lanjut
 
 | Catatan | Tindak lanjut | Status |
 |---------|---------------|--------|
-| Kekurangan produk: satu deskripsi bisa cocok dengan beberapa film, pengguna perlu petunjuk pembeda untuk memilih judul yang benar | Sistem sudah menampilkan Top-5 dengan skor, kata cocok, dan kalimat bukti. Analisis Tahap 7 menunjukkan target sering berada di posisi 2 sampai 5 dan film saudara mudah tertukar. | Sebagian; tahun rilis dan ringkasan alur ditampilkan di produk Tahap 8 |
-| Kekurangan riset STKI: 500 baris pertama dan kueri dari satu penyusun membatasi keragaman, temuan belum mewakili seluruh katalog | Tetap dicatat sebagai keterbatasan. Ditambahkan 20 kueri luar katalog, interval Wilson, dan uji signifikansi untuk membaca angka dengan hati-hati. | Dicatat; kueri dari peserta lain lewat uji pengguna Tahap 8 |
-| Saran penerapan: uji dengan peserta selain penyusun kueri, tampilkan beberapa kandidat beserta tahun dan ringkasan alur | Direncanakan pada produk dan uji pengguna Tahap 8. | Rencana Tahap 8 |
-| Cara mengukur manfaat: proporsi penonton yang mengenali judul pada percobaan pertama dan jumlah kandidat yang dibuka | Disimulasikan pada `notebooks/07_analisis_lanjutan.ipynb` (batas atas). Pengukuran sebenarnya memakai peserta nyata pada Tahap 8. | Simulasi selesai; uji pengguna Tahap 8 |
+| Kekurangan produk: satu deskripsi bisa cocok dengan beberapa film, pengguna perlu petunjuk pembeda untuk memilih judul yang benar | Sistem riset sudah mengembalikan Top-5 dengan skor, kata cocok, dan kalimat bukti. Analisis Tahap 7 menunjukkan target sering berada di posisi 2 sampai 5 dan film saudara mudah tertukar. Metadata tahun rilis disiapkan pada Tahap 8. | Sebagian; tahun rilis dan ringkasan alur ditampilkan di tiap kandidat pada aplikasi produk ([telisik-ir](https://github.com/ahnafwzz/telisik-ir)) |
+| Kekurangan riset STKI: 500 baris pertama dan kueri dari satu penyusun membatasi keragaman, temuan belum mewakili seluruh katalog | Tetap dicatat sebagai keterbatasan. Ditambahkan 20 kueri luar katalog, interval Wilson, dan uji signifikansi untuk membaca angka dengan hati-hati. | Dicatat sebagai keterbatasan; kueri dari peserta lain belum dikumpulkan |
+| Saran penerapan: uji dengan peserta selain penyusun kueri, tampilkan beberapa kandidat beserta tahun dan ringkasan alur | Kandidat beserta tahun dan ringkasan alur ditampilkan pada aplikasi produk. Uji dengan peserta selain penyusun kueri belum dilakukan. | Pada aplikasi produk; uji dengan peserta menjadi saran pengembangan |
+| Cara mengukur manfaat: proporsi penonton yang mengenali judul pada percobaan pertama dan jumlah kandidat yang dibuka | Disimulasikan pada `notebooks/07_analisis_lanjutan.ipynb` (batas atas). Belum diukur dengan peserta nyata. | Hanya simulasi (batas atas); pengukuran dengan peserta nyata menjadi saran pengembangan |
 
 ---
 
@@ -371,4 +404,4 @@ McNemar exact pada Hit@5 terhadap TF-IDF: Hybrid RRF 5 naik dan 0 turun (p = 0,0
 
 - Mengacu pada arahan dosen dan materi praktikum RAG (P10-P11), CineMatch dikembangkan dari pencarian leksikal murni menjadi alur RAG tanpa mengulang komponen yang sudah dibangun.
 - **Tahap 1-5** dipertahankan sebagai komponen **Retrieval** (TF-IDF + cosine similarity, skenario terbaik S3). Pada S3 Hit@5 dan Hit@10 sama (0,7667), sehingga k = 5 dipakai sebagai jumlah sinopsis konteks.
-- **Tahap 6-8** disesuaikan: modul augmentasi, jawaban, dan gerbang penolakan (Tahap 6, selesai), evaluasi RAG pada kueri di dalam dan di luar katalog serta analisis kegagalan (Tahap 7, selesai), lalu aplikasi Streamlit dan laporan akhir (Tahap 8). Penggunaan LLM (Ollama) bersifat opsional, mengikuti materi praktikum.
+- **Tahap 6-9** disesuaikan: modul augmentasi, jawaban, dan gerbang penolakan (Tahap 6, selesai), evaluasi RAG pada kueri di dalam dan di luar katalog serta analisis kegagalan (Tahap 7, selesai), ekspor model dan penyempurnaan (Tahap 8, selesai), lalu pengembangan pribadi aplikasi Streamlit (Tahap 9, direncanakan). Aplikasi produk tugas akhir berada di repositori terpisah `telisik-ir`. Penggunaan LLM (Ollama) bersifat opsional, mengikuti materi praktikum.

@@ -4,7 +4,7 @@ Repositori ini berisi tahapan riset komputasi dan eksperimen untuk **CineMatch**
 
 Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieval** memakai penelusuran leksikal berbasis **Vector Space Model (VSM)** dengan pembobotan **TF-IDF** dan **Cosine Similarity** pada sinopsis film. Komponen **Augmentation dan Generation** menyusun jawaban ekstraktif yang terikat pada katalog (kalimat bukti dari sinopsis beserta sumbernya) dan menolak menjawab bila skor kecocokan terlalu rendah. Pembangkitan jawaban dengan LLM bersifat opsional (diuji dengan Ollama `qwen2.5:1.5b`), mengikuti materi praktikum RAG.
 
-> Repositori ini khusus untuk eksperimen dan dokumentasi riset. Kode aplikasi web (Streamlit) berada pada repositori terpisah, `cinematch-streamlit-app`.
+> Repositori ini khusus untuk eksperimen dan dokumentasi riset. Produk aplikasi tugas akhir berada pada repositori produk terpisah: [telisik-ir](https://github.com/ahnafwzz/telisik-ir).
 
 **Penulis:** Ahnaf Fawwaz Arjanta (A11.2024.15835), Teknik Informatika, Universitas Dian Nuswantoro.
 
@@ -19,7 +19,8 @@ Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieva
 | 5 | Evaluasi Retrieval S1 sampai S4 (Hit@1/3/5/10 dan MRR) | ✅ Selesai |
 | 6 | Augmentation, jawaban, dan gerbang penolakan (`src/rag.py`) | ✅ Selesai |
 | 7 | Evaluasi RAG (30 kueri uji + 20 luar katalog), audit grounding, analisis kegagalan, eksplorasi dense/hybrid, simulasi manfaat pengguna, & seleksi fitur | ✅ Selesai |
-| 8 | Aplikasi Streamlit (repo produk), ekspor model, dan laporan akhir | ⏳ Belum |
+| 8 | Ekspor model dan penyempurnaan berdasarkan catatan dosen | ✅ Selesai |
+| 9 | Pengembangan pribadi aplikasi Streamlit (deploy dan perbaikan tampilan) | 🗓️ Direncanakan |
 
 Rincian per tahap ada di [weekly_log.md](weekly_log.md).
 
@@ -111,7 +112,7 @@ Dikerjakan di `notebooks/07_analisis_lanjutan.ipynb` tanpa mengubah `src/` dan t
 
 - Pada Hybrid RRF seluruh tambahan keberhasilan (+5) berasal dari posisi 2 sampai 5, bukan posisi pertama; Hybrid Linear menaikkan posisi pertama (+2) dan posisi 2 sampai 5 (+1). Pada kedua varian, 5 sampai 9 target hanya muncul di posisi 2 sampai 5, jadi nilai produk ada pada menampilkan beberapa kandidat yang bisa dibandingkan pengguna.
 - Pada 3 dari 5 kueri film saudara (`nyata_sulit`), mode `extractive` menjawab film saudara atau film lain (*Avatar*, *Frozen*, *Land of the Lost*), sehingga petunjuk pembeda seperti tahun rilis dan ringkasan alur diperlukan.
-- Angka ini batas atas karena pengguna diasumsikan langsung mengenali judul target; pengukuran sebenarnya lewat uji pengguna pada Tahap 8.
+- Angka ini batas atas karena pengguna diasumsikan langsung mengenali judul target; pengukuran dengan pengguna nyata menjadi saran pengembangan.
 
 **Seleksi fitur pada TF-IDF S3 (30 kueri uji).**
 
@@ -133,16 +134,17 @@ Dikerjakan di `notebooks/07_analisis_lanjutan.ipynb` tanpa mengubah `src/` dan t
 
 | Catatan | Tindak lanjut | Status |
 |---------|---------------|--------|
-| Kekurangan produk: satu deskripsi bisa cocok dengan beberapa film, pengguna perlu petunjuk pembeda | Sistem sudah menampilkan Top-5 dengan skor, kata cocok, dan kalimat bukti. Analisis Tahap 7 menunjukkan target sering ada di posisi 2-5 dan film saudara mudah tertukar. | Sebagian; tahun rilis dan ringkasan alur ditampilkan di produk Tahap 8 |
-| Kekurangan riset: 500 baris pertama dan kueri dari satu penyusun | Tetap dicatat sebagai keterbatasan. Ditambahkan 20 kueri luar katalog, interval kepercayaan Wilson, dan uji signifikansi untuk membaca angka secara hati-hati. | Dicatat; kueri dari peserta lain lewat uji pengguna Tahap 8 |
-| Saran penerapan: uji dengan peserta selain penyusun kueri, tampilkan beberapa kandidat beserta tahun dan ringkasan alur | Direncanakan pada produk dan uji pengguna Tahap 8. | Rencana Tahap 8 |
-| Cara mengukur manfaat: proporsi pengguna yang mengenali judul pada percobaan pertama dan jumlah kandidat yang dibuka | Disimulasikan pada `notebooks/07_analisis_lanjutan.ipynb` (batas atas). Pengukuran sebenarnya memakai peserta nyata pada Tahap 8. | Simulasi selesai; uji pengguna Tahap 8 |
+| Kekurangan produk: satu deskripsi bisa cocok dengan beberapa film, pengguna perlu petunjuk pembeda | Sistem riset sudah mengembalikan Top-5 dengan skor, kata cocok, dan kalimat bukti. Analisis Tahap 7 menunjukkan target sering ada di posisi 2-5 dan film saudara mudah tertukar. Metadata tahun rilis disiapkan pada Tahap 8. | Sebagian; tahun rilis dan ringkasan alur ditampilkan di tiap kandidat pada aplikasi produk ([telisik-ir](https://github.com/ahnafwzz/telisik-ir)) |
+| Kekurangan riset: 500 baris pertama dan kueri dari satu penyusun | Tetap dicatat sebagai keterbatasan. Ditambahkan 20 kueri luar katalog, interval kepercayaan Wilson, dan uji signifikansi untuk membaca angka secara hati-hati. | Dicatat sebagai keterbatasan; kueri dari peserta lain belum dikumpulkan |
+| Saran penerapan: uji dengan peserta selain penyusun kueri, tampilkan beberapa kandidat beserta tahun dan ringkasan alur | Kandidat beserta tahun dan ringkasan alur ditampilkan pada aplikasi produk. Uji dengan peserta selain penyusun kueri belum dilakukan. | Pada aplikasi produk; uji dengan peserta menjadi saran pengembangan |
+| Cara mengukur manfaat: proporsi pengguna yang mengenali judul pada percobaan pertama dan jumlah kandidat yang dibuka | Disimulasikan pada `notebooks/07_analisis_lanjutan.ipynb` (batas atas). Belum diukur dengan peserta nyata. | Hanya simulasi (batas atas); pengukuran dengan peserta nyata menjadi saran pengembangan |
 
-## Rencana Produk (Tahap 8)
+## Ekspor Model dan Metadata (Tahap 8)
 
-- Aplikasi Streamlit menampilkan beberapa kandidat (Top-5) beserta tahun rilis, ringkasan alur, skor, dan kata yang cocok. Tahun rilis diambil dari kolom `release_date` pada `tmdb_5000_movies.csv` ke berkas metadata terpisah, sehingga `dataset/movies_clean.csv` yang terkunci SHA-256 tidak berubah.
-- Uji pengguna dengan peserta yang berbeda dari penyusun kueri: ukur proporsi peserta yang mengenali judul sasaran pada percobaan pertama dan jumlah kandidat yang mereka buka. Kueri dari peserta juga menjadi data baru untuk memvalidasi Hybrid vs TF-IDF.
-- Ekspor model skenario terbaik dan laporan akhir.
+- Model skenario S3 diekspor dengan `python src/ekspor_model.py` ke `models/tfidf_vectorizer.pkl` dan `models/tfidf_matrix.pkl` (5.988 fitur, matriks 500 x 5.988). Skrip itu memuat ulang berkas hasil ekspor dan memastikan hasilnya sama dengan evaluasi Tahap 5 (Hit@5 23/30, MRR 0,7017). Berkas `.pkl` dibuat dengan scikit-learn 1.9.1; jalankan ulang skrip jika versimu berbeda.
+- Tahun rilis dibuat dengan `python src/buat_metadata.py` dari kolom `release_date` pada `tmdb_5000_movies.csv` ke `dataset/movies_meta.csv`, sehingga `dataset/movies_clean.csv` yang terkunci SHA-256 tidak berubah. 500 judul cocok seluruhnya dan tidak ada tahun kosong.
+- Aplikasi produk tugas akhir berada di repositori terpisah, [telisik-ir](https://github.com/ahnafwzz/telisik-ir), dan dirancang memakai model serta metadata dari repositori ini.
+- Uji pengguna dengan peserta selain penyusun kueri belum dilakukan dan menjadi saran pengembangan. Manfaat bagi pengguna saat ini hanya diukur lewat simulasi (batas atas) pada `notebooks/07_analisis_lanjutan.ipynb`.
 
 ## Keterbatasan
 
@@ -156,6 +158,7 @@ Dikerjakan di `notebooks/07_analisis_lanjutan.ipynb` tanpa mengubah `src/` dan t
 - Simulasi manfaat mengasumsikan pengguna selalu mengenali judul target begitu melihatnya (batas atas), dan belum ada uji dengan pengguna nyata.
 - Perbandingan *dense* (`all-minilm`) dan *hybrid* bersifat eksploratif: angkanya dilihat pada 30 kueri yang sama, pada tahap *retrieval-only*, dan belum dikalibrasi ulang ke gerbang penolakan RAG.
 - `src/rag.py` pada Tahap 7 berbeda dari tag `tahap-6` hanya pada perbaikan bug parser (bukan ambang, *prompt*, atau logika gerbang), sehingga SHA-256-nya berubah.
+- SHA-256 pada `eval_metadata_tahap7.json` untuk `movies_clean.csv` dan `queries_luar_katalog.csv` dihitung pada berkas dengan akhir baris Windows (CRLF). Pada clone dengan akhir baris LF (Linux, macOS, atau Git tanpa konversi), hash kedua berkas itu berbeda meski isinya sama, jadi verifikasi harus dengan akhir baris yang sama.
 - Latensi diukur pada satu mesin (CPU lokal) dan sangat bergantung pada ukuran model dan pemanasan.
 
 ## Dataset
@@ -166,7 +169,7 @@ Dikerjakan di `notebooks/07_analisis_lanjutan.ipynb` tanpa mengubah `src/` dan t
 
 ## Struktur Repositori
 
-Tanda ✅ berarti sudah ada, ⏳ berarti direncanakan pada tahap berikutnya.
+Tanda ✅ berarti sudah ada.
 
 ```text
 stki-film-retrieval-research/
@@ -174,7 +177,8 @@ stki-film-retrieval-research/
 │   ├── movies_clean.csv          ✅ 500 sinopsis film (subset TMDB)
 │   ├── queries.csv               ✅ 30 kueri uji dan film targetnya
 │   ├── queries_latihan.csv       ✅ 12 kueri latihan untuk menentukan ambang penolakan
-│   └── queries_luar_katalog.csv  ✅ 20 kueri luar katalog (dikunci SHA-256 sebelum evaluasi)
+│   ├── queries_luar_katalog.csv  ✅ 20 kueri luar katalog (dikunci SHA-256 sebelum evaluasi)
+│   └── movies_meta.csv           ✅ Tahun rilis 500 film (title, tahun) untuk produk
 ├── notebooks/
 │   ├── 01_eda.ipynb               ✅ Exploratory Data Analysis
 │   ├── 02_preprocessing.ipynb     ✅ Uji tahapan preprocessing
@@ -186,10 +190,12 @@ stki-film-retrieval-research/
 ├── src/
 │   ├── preprocess.py             ✅ Fungsi pembersihan teks
 │   ├── search.py                 ✅ Mesin pencarian TF-IDF & Cosine Similarity
-│   └── rag.py                    ✅ Augmentation, jawaban, dan gerbang penolakan
+│   ├── rag.py                    ✅ Augmentation, jawaban, dan gerbang penolakan
+│   ├── ekspor_model.py           ✅ Ekspor model S3 dan verifikasi terhadap evaluasi Tahap 5
+│   └── buat_metadata.py          ✅ Membuat movies_meta.csv dari tmdb_5000_movies.csv
 ├── models/
-│   ├── tfidf_vectorizer.pkl      ⏳ Vectorizer skenario terbaik (Tahap 8)
-│   └── tfidf_matrix.pkl          ⏳ Matriks dokumen skenario terbaik (Tahap 8)
+│   ├── tfidf_vectorizer.pkl      ✅ Vectorizer skenario S3 (hasil ekspor Tahap 8)
+│   └── tfidf_matrix.pkl          ✅ Matriks dokumen skenario S3 (hasil ekspor Tahap 8)
 ├── results/
 │   ├── fig_distribusi_panjang_sinopsis.png  ✅ Hasil EDA
 │   ├── fig_perbandingan_skenario.png        ✅ Grafik Hit Rate@5 dan MRR S1-S4
@@ -233,6 +239,8 @@ Buka notebook dari folder `notebooks/`. Notebook membaca data lewat path relatif
 
 Eksperimen Tahap 7 dijalankan pada Python 3.15.0b4, Windows 11, dan Ollama 0.40.22 (`results/eval_metadata_tahap7.json`). Notebook `06_evaluasi_rag.ipynb` bersifat *resume*: kueri yang sudah ada di `results/eval_tahap7_*.csv` dilewati, sehingga menjalankannya ulang tidak memanggil LLM lagi. Untuk eksekusi ulang penuh, hapus berkas `eval_tahap7_*.csv` lebih dulu (angka LLM dapat sedikit berbeda antar mesin dan versi Ollama, dan latensi pasti berbeda). Perhatikan bahwa Bagian 1 menimpa `eval_metadata_tahap7.json` dengan commit dan tag yang aktif saat itu. Notebook `07_analisis_lanjutan.ipynb` tidak membutuhkan Ollama.
 
+Untuk Tahap 8, jalankan dari root repositori: `python src/buat_metadata.py` (butuh `dataset/tmdb_5000_movies.csv`) dan `python src/ekspor_model.py`.
+
 ## Landasan Riset
 
 1. **Holle dkk. (2026)**: membandingkan TF-IDF, Word2Vec, dan FastText dengan cosine similarity pada sinopsis film TMDb. TF-IDF memberi hasil terbaik dan tercepat. Dipakai sebagai pembenaran baseline dan acuan konfigurasi.
@@ -240,4 +248,4 @@ Eksperimen Tahap 7 dijalankan pada Python 3.15.0b4, Windows 11, dan Ollama 0.40.
 3. **Alfian dkk. (2026)**: deteksi kemiripan judul pendek dengan TF-IDF + cosine, termasuk uji ablasi dengan dan tanpa stemming. Dipakai sebagai acuan rancangan perbandingan skenario preprocessing.
 4. **Materi praktikum RAG (P10-P11)** dari dosen pengampu: acuan rancangan alur RAG, jawaban ekstraktif dengan sumber, dan perilaku menolak menjawab. Kode tidak disalin, hanya dipakai sebagai acuan desain.
 
-Daftar pustaka lengkap ditulis pada laporan akhir (Tahap 8).
+Daftar pustaka lengkap ada pada laporan akhir.
