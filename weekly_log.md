@@ -14,7 +14,7 @@ Catatan progres proyek CineMatch per tahap. Setiap tahap diberi tanggal dan dike
 | 6 | Augmentation, jawaban, dan gerbang penolakan (`src/rag.py`) | 10 Des 2026 | Selesai ✅ |
 | 7 | Evaluasi RAG (30 kueri uji + 20 luar katalog), audit *grounding*, analisis kegagalan, eksplorasi dense/hybrid, simulasi manfaat pengguna, dan seleksi fitur | 17 Des 2026 | Selesai ✅ |
 | 8 | Ekspor model dan penyempurnaan berdasarkan catatan dosen | 24 Des 2026 | Selesai ✅ |
-| 9 | Pengembangan pribadi aplikasi Streamlit (deploy dan perbaikan tampilan) | Belum ditentukan | Direncanakan 🗓️ |
+| 9 | Pengembangan pribadi aplikasi Streamlit (tampilan pencarian dan dukungan bahasa Indonesia) | 27 Des 2026 | Selesai ✅ |
 
 ---
 
@@ -376,16 +376,24 @@ McNemar exact pada Hit@5 terhadap TF-IDF: Hybrid RRF 5 naik dan 0 turun (p = 0,0
 
 ---
 
-## Tahap 9: Pengembangan Pribadi Aplikasi Streamlit (Deploy dan Perbaikan Tampilan)
+## Tahap 9: Pengembangan pribadi aplikasi Streamlit (tampilan pencarian dan dukungan bahasa Indonesia)
 
-**Target:** Membuat aplikasi Streamlit pribadi bisa dibuka lewat tautan publik dan lebih nyaman dipakai. Aplikasi ini terpisah dari aplikasi produk tugas akhir pada repositori `telisik-ir`.  
-**Status:** Direncanakan 🗓️
+**Tanggal:** 27 Desember 2026  
+**Target:** Membuat aplikasi Streamlit pribadi yang nyaman dipakai dan bisa dibuka secara online. Aplikasi ini terpisah dari aplikasi produk tugas akhir pada repositori `telisik-ir`.  
+**Status:** Selesai ✅
 
-### Rencana Pekerjaan
+### Rincian Pekerjaan
 
-- Deploy aplikasi ke Streamlit Community Cloud.
-- Merapikan tampilan hasil pencarian.
-- Menambah filter tahun rilis kalau sempat.
+1. **Tampilan:** Halaman pencarian bertema gelap dengan grid kartu film, filter tahun rilis, detail film, dan footer hak cipta (`app/streamlit_app.py`).
+2. **Pencarian:** Memakai mesin TF-IDF skenario S3 dari `src/search.py` tanpa perubahan.
+3. **Saran ejaan:** Kueri bahasa Inggris yang salah ketik diberi saran "Mungkin maksudmu".
+4. **Bahasa Indonesia (fitur tambahan):** Kueri diterjemahkan lewat Google, dengan MyMemory sebagai cadangan.
+5. **Deploy:** Aplikasi dipasang di Streamlit Community Cloud: https://cinematch-ahnaf.streamlit.app
+
+### Catatan
+
+- Pencarian bahasa Indonesia belum dievaluasi; angka evaluasi hanya berlaku untuk kueri bahasa Inggris.
+- Saran ejaan belum selalu tepat.
 
 ---
 

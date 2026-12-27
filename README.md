@@ -20,7 +20,7 @@ Proyek ini merupakan pemenuhan Tugas Akhir Mata Kuliah STKI. Komponen **Retrieva
 | 6 | Augmentation, jawaban, dan gerbang penolakan (`src/rag.py`) | ✅ Selesai |
 | 7 | Evaluasi RAG (30 kueri uji + 20 luar katalog), audit grounding, analisis kegagalan, eksplorasi dense/hybrid, simulasi manfaat pengguna, & seleksi fitur | ✅ Selesai |
 | 8 | Ekspor model dan penyempurnaan berdasarkan catatan dosen | ✅ Selesai |
-| 9 | Pengembangan pribadi aplikasi Streamlit (deploy dan perbaikan tampilan) | 🗓️ Direncanakan |
+| 9 | Pengembangan pribadi aplikasi Streamlit (tampilan pencarian dan dukungan bahasa Indonesia) | ✅ Selesai |
 
 Rincian per tahap ada di [weekly_log.md](weekly_log.md).
 
@@ -146,6 +146,15 @@ Dikerjakan di `notebooks/07_analisis_lanjutan.ipynb` tanpa mengubah `src/` dan t
 - Aplikasi produk tugas akhir berada di repositori terpisah, [telisik-ir](https://github.com/ahnafwzz/telisik-ir), dan dirancang memakai model serta metadata dari repositori ini.
 - Uji pengguna dengan peserta selain penyusun kueri belum dilakukan dan menjadi saran pengembangan. Manfaat bagi pengguna saat ini hanya diukur lewat simulasi (batas atas) pada `notebooks/07_analisis_lanjutan.ipynb`.
 
+## Aplikasi Streamlit Pribadi (Tahap 9)
+
+Aplikasi di `app/streamlit_app.py` memakai mesin TF-IDF skenario S3 dari `src/search.py`. Aplikasi ini terpisah dari aplikasi produk tugas akhir di `telisik-ir`.
+
+- Tampilan gelap dengan grid kartu film, filter tahun rilis, dan detail film.
+- Pencarian utama memakai bahasa Inggris, dengan saran ejaan "Mungkin maksudmu".
+- Bahasa Indonesia adalah fitur tambahan: kueri diterjemahkan otomatis (Google, cadangan MyMemory). Fitur ini belum dievaluasi, jadi angka evaluasi hanya berlaku untuk kueri bahasa Inggris.
+- Sudah online di Streamlit Community Cloud: [cinematch-ahnaf.streamlit.app](https://cinematch-ahnaf.streamlit.app)
+
 ## Keterbatasan
 
 - Subset 500 baris pertama bukan sampel acak, dan hanya ada 30 kueri uji, sehingga hasil tidak digeneralisasi ke seluruh dataset TMDB.
@@ -173,6 +182,11 @@ Tanda ✅ berarti sudah ada.
 
 ```text
 stki-film-retrieval-research/
+├── .streamlit/
+│   └── config.toml               ✅ Tema aplikasi
+├── app/
+│   ├── streamlit_app.py          ✅ Aplikasi Streamlit (Tahap 9)
+│   └── requirements.txt          ✅ Dependensi aplikasi
 ├── dataset/
 │   ├── movies_clean.csv          ✅ 500 sinopsis film (subset TMDB)
 │   ├── queries.csv               ✅ 30 kueri uji dan film targetnya
@@ -240,6 +254,13 @@ Buka notebook dari folder `notebooks/`. Notebook membaca data lewat path relatif
 Eksperimen Tahap 7 dijalankan pada Python 3.15.0b4, Windows 11, dan Ollama 0.40.22 (`results/eval_metadata_tahap7.json`). Notebook `06_evaluasi_rag.ipynb` bersifat *resume*: kueri yang sudah ada di `results/eval_tahap7_*.csv` dilewati, sehingga menjalankannya ulang tidak memanggil LLM lagi. Untuk eksekusi ulang penuh, hapus berkas `eval_tahap7_*.csv` lebih dulu (angka LLM dapat sedikit berbeda antar mesin dan versi Ollama, dan latensi pasti berbeda). Perhatikan bahwa Bagian 1 menimpa `eval_metadata_tahap7.json` dengan commit dan tag yang aktif saat itu. Notebook `07_analisis_lanjutan.ipynb` tidak membutuhkan Ollama.
 
 Untuk Tahap 8, jalankan dari root repositori: `python src/buat_metadata.py` (butuh `dataset/tmdb_5000_movies.csv`) dan `python src/ekspor_model.py`.
+
+Untuk aplikasi Streamlit (Tahap 9), jalankan dari root repositori:
+
+```bash
+pip install -r app/requirements.txt
+streamlit run app/streamlit_app.py
+```
 
 ## Landasan Riset
 
